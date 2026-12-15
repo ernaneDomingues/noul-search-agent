@@ -1,0 +1,25 @@
+{
+  "id": "bibliography",
+  "version": "1.0.0",
+  "title": "Curate a bibliography",
+  "goal": "Normalize and export citations for the requested selection.",
+  "intents": [
+    "bibliography",
+    "bibtex",
+    "bibliografia",
+    "exportar citações"
+  ],
+  "inputs": "BibTeX or a selection of paper IDs or project records.",
+  "outcome": "Preserve the selection and disclose unresolved metadata and conversion warnings.",
+  "requires": [],
+  "operations": [
+    {
+      "tool": "sanitize_bibtex",
+      "instruction": "Review proposed corrections and unresolved references. Only write a file on request."
+    },
+    {
+      "tool": "export_papers",
+      "instruction": "Produce the requested citation format from the approved records."
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "id": "implementation",
+  "version": "1.0.0",
+  "title": "Scaffold a published method",
+  "goal": "Turn an article's specification into an implementation scaffold.",
+  "intents": [
+    "scaffold",
+    "implement paper",
+    "implementar método"
+  ],
+  "inputs": "Paper ID, target language and method constraints.",
+  "outcome": "Separate reported details from assumptions and include validation appropriate to the target.",
+  "requires": [],
+  "operations": [
+    {
+      "tool": "scaffold_implementation",
+      "instruction": "Inspect assumptions, generated structure and tests against the paper."
+    },
+    {
+      "tool": "scaffold_paper_code",
+      "instruction": "Compatibility alias for a scaffold. Use one scaffold operation."
+    }
+  ]
+}

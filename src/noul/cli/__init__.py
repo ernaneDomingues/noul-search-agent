@@ -37,7 +37,8 @@ Usage:
               [--zotero-user-id ID] [--zotero-api-key-stdin | --zotero-remove-key]
   noul meter '[{"id":"doi:10.1/x","stance":"supportive"}]'   (or `-` to read the JSON list from stdin)
   noul mcp [--http [PORT]] [--host H]       (MCP server; same as noul-mcp)
-  noul install [targets] [--runner python|uvx] [--dry-run] [--uninstall]   (same as noul-install)
+  noul skill list|show|pack|run|runs|resume
+  noul install [targets] [--runner python|uvx] [--skill-only] [--dry-run] [--check] [--uninstall]   (same as noul-install)
 """
 
 import argparse
@@ -115,6 +116,8 @@ def main(argv=None):
     for warning in getattr(out, "warnings", ()):  # stderr: stdout stays a parseable export file
         print(f"warning: {warning}", file=sys.stderr)
     print(out if isinstance(out, str) else json.dumps(out, ensure_ascii=False, indent=1))
+    if a.cmd == "skill" and a.skill_cmd in ("run", "resume") and out["status"] != "succeeded":
+        return 1
     return 0
 
 

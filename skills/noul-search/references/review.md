@@ -3,6 +3,8 @@
 Read this when the user wants a critical or peer review of a specific paper, a check of its claims or numbers, its
 failure modes or its reproducibility. Noul gathers the evidence; the review and the recommendation are yours.
 
+For a targeted request, report the requested checks only. For implementation, inspect `extract_paper_math` and `scaffold_implementation` against the paper. Label assumptions and report which tests actually ran. Use `estimate_hardware_specs` for estimates and state the inputs.
+
 ## Workflow
 1. **Identify the paper**: `get_paper(id)` with the DOI, arXiv id, PMID or OpenAlex id the user gave (arXiv ids such
    as `arxiv:1706.03762` work). Note `open_access`: without open full text, the tools see only the abstract.

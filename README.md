@@ -7,6 +7,20 @@ Noul is a scientific research co-assistant that runs inside the AI assistant you
 - **Website and install page:** <https://ernanedomingues.github.io/noul-search-agent/>
 - **Releases:** <https://github.com/ernaneDomingues/noul-search-agent/releases>
 
+## Start with one skill
+
+Use **`noul-search`** for literature searches, review, writing and submission. It loads the guide relevant to the question. The [portable skill packages](docs/skills.md) also let you choose one of 17 narrower procedures. The ZIPs contain Markdown instructions. For live scholarly sources, the Evidence Meter and persistent projects, connect the Noul tools separately or use the full installer.
+
+| Client | From this checkout |
+|---|---|
+| Codex and Claude Code | `uv run noul install codex claude` installs the skill and local tools. Use one target if preferred. |
+| Clients with Noul already connected | `uv run noul install codex --skill-only` installs just the instructions. |
+| Claude Desktop | Use the [extension](#install-without-a-terminal) for local tools. For the workflow, upload `noul-search.zip` through [Claude Skills](https://support.claude.com/en/articles/12512180-use-skills-in-claude). |
+| ChatGPT | Where [Skills uploads](https://help.openai.com/en/articles/20001066-skills-in-chatgpt) are enabled, use Plugins → Skills → Add. Connect the [remote MCP server](#7-public-connector-and-google-cloud-run) for live retrieval. |
+| Other Agent Skills clients | Extract the ZIP into the client's skills directory. Clients with MCP alone can use the server directly. |
+
+Build `dist/skills/noul-search.zip` with `uv run noul skill pack`. Try **“Check the numbers in this abstract against the attached results table.”** With Noul connected, try **“Find studies that compare these two methods and cite the passages that support the comparison.”**
+
 ## Who it is for
 
 | You are | What you get | Start here |
@@ -31,14 +45,14 @@ Open the [**install page**](https://ernanedomingues.github.io/noul-search-agent/
 
 - **Claude Desktop, full version:** download `noul.mcpb` and double-click it. Claude Desktop asks for your e-mail (optional) and the Noul folder.
 - **Single executable** for Windows, macOS and Linux (no Python needed). Open it and a wizard detects your apps and asks where to install Noul.
-- **Claude.ai, Claude Desktop or ChatGPT, nothing to install:** paste the URL of the public read-only connector, once it is live (the install page shows it).
-- **VS Code / Cursor:** one-click install buttons, once the public connector is live.
+- **Claude.ai, Claude Desktop or ChatGPT, nothing to install:** use the public read-only connector on the install page if your account supports custom connectors.
+- **VS Code / Cursor:** use the connector buttons on the install page.
 
 The executables are not digitally signed yet. [`docs/release/signing.md`](docs/release/signing.md) explains how to open them on Windows and macOS and how to verify a download.
 
 ## Install for developers
 
-Pick **one** of the options. All of them need [`uv`](https://docs.astral.sh/uv/) except the PyPI route with `pipx`.
+Pick **one** of the options. The commands below use [`uv`](https://docs.astral.sh/uv/) except the PyPI route with `pipx`.
 
 ```bash
 # Claude Code plugin: skill + subagent + /noul-search-config + MCP server
@@ -52,7 +66,7 @@ uv run noul-install antigravity claude       # or specific ones
 uv run noul-install --all --dry-run          # only print what would change
 uv run noul-install --all --uninstall        # remove everything cleanly
 
-# PyPI (once the package is published)
+# PyPI (released features only)
 pipx install noul-search-agent && noul-install --all
 uvx noul-search-agent install --all --runner uvx   # agents start the MCP server through uvx
 ```
@@ -75,7 +89,7 @@ To add the server to an MCP client by hand, point it at `noul-mcp` (stdio). From
 
 ## Configuration
 
-On first use, give a contact e-mail. It enables Unpaywall and the polite pools of OpenAlex, Crossref and NCBI. Noul never invents an e-mail.
+Optionally, give a contact e-mail. It enables Unpaywall and the polite pools of OpenAlex, Crossref and NCBI. Noul never invents an e-mail.
 
 ```bash
 /noul-search-config email:you@university.edu              # installed by noul-install
@@ -96,6 +110,7 @@ Downloads and dossiers are **always written inside the workspace** (default: the
 | `NOUL_HOME` | Cache and `config.json` (default `~/.cache/noul-search-agent`) |
 | `NOUL_DB_PATH` | Path of the SQLite cache database |
 | `NOUL_PROJECTS_DB` | Path of the research-projects database (default: `projects.db` next to `config.json`) |
+| `NOUL_SKILL_DIR` | Absolute directory for trusted additional procedure manifests. Its contents can appear in server discovery. |
 | `NOUL_TOOL_PROFILE` | Tool profile the server exposes (`research`, `review`, `write`, `all`) |
 | `NOUL_LOG_LEVEL` | Log level of the `noul` logger (stderr) |
 | `NOUL_ALLOW_ANY_PATH=1` | Disables workspace confinement; reserved for isolated tests |
@@ -144,7 +159,7 @@ noul-mcp --http 8765          # or: uv run noul-mcp --http 8765
 Security: the server listens on `127.0.0.1` by default and validates the `Host` header (against DNS rebinding). CORS is limited to `NOUL_CORS_ORIGINS`. When `NOUL_HTTP_TOKEN` is set, requests need `Authorization: Bearer` with that token (except `/healthz`); without it, the loopback server is unauthenticated. Tools that write to disk or to an external account (`download_papers`, `save_research_dossier`, `export_obsidian_notes`, `configure_noul`, `zotero_push` and the `project_*` tools that change a project: see the *Writes to disk* column below) are hidden and blocked over HTTP unless `NOUL_HTTP_ALLOW_WRITE=1` **and** a token are set. Other variables: `NOUL_HTTP_HOST`, `PORT`, `NOUL_HTTP_LOG=1`.
 
 ### 7. Public connector and Google Cloud Run
-The same server can run as a **public read-only connector**: no login, 12 tools from the `research` profile (no writes and no server-side dossiers), stateless transport, a per-instance limit on tool calls, bounded concurrency and per-call caps announced in the schema. Anyone can use it by pasting `https://<service>/mcp` into Claude.ai/Claude Desktop (Connectors) or ChatGPT (developer mode).
+The same server can run as a **public read-only connector**: no login, 12 tools from the `research` profile (no writes and no server-side dossiers), stateless transport, a per-instance limit on tool calls, bounded concurrency and per-call caps announced in the schema. Clients that support custom remote MCP servers can connect by pasting `https://<service>/mcp` into Claude.ai/Claude Desktop (Connectors) or ChatGPT (developer mode).
 ```bash
 NOUL_PUBLIC=1 noul-mcp --http 8765     # local (127.0.0.1): expose it through an HTTPS tunnel to test it as a connector
 docker build -t noul-search-agent . && docker run -p 8080:8080 -e NOUL_PUBLIC=1 noul-search-agent
@@ -152,6 +167,10 @@ docker build -t noul-search-agent . && docker run -p 8080:8080 -e NOUL_PUBLIC=1 
 Deployment on Cloud Run (scales to zero, no service-account keys, through GitHub Actions): [`docs/deploy/cloud-run.md`](docs/deploy/cloud-run.md).
 
 Private server with write access, for yourself: `NOUL_HTTP_TOKEN=change-me NOUL_HTTP_ALLOW_WRITE=1 noul-mcp --http 8765`.
+
+## Versioned scientific skills
+
+Find a procedure with `noul skill list --intent "check numbers"`, inspect it with `noul skill show claims`, or open the `noul-skill` MCP prompt. CLI, MCP and HTTP share 17 scientific procedures. The local executor supports parallel reads and opt-in checkpoints. [Skill usage and examples](docs/skills.md)
 
 ## MCP tools
 
@@ -227,6 +246,7 @@ The table is generated from the registry (`src/noul/registry.py`) by `scripts/bu
 | `src/noul/registry.py`, `src/noul/api/`, `src/noul/schemas/` | The tool registry (`@tool`), the 50 tool functions and their Pydantic input models, shared by MCP, HTTP/OpenAPI and the CLI (`noul tool <name> --args '<json>'`) |
 | `src/noul/server/` | MCP server (`mcp.py`) and hardened HTTP server (`http.py`) |
 | `src/noul/cli/`, `src/noul/install.py` | `noul` CLI (`python -m noul`) and the user-level installer `noul-install` |
+| `src/noul/skills/`, `src/noul/core/`, `src/noul/orchestrator/` | Procedure manifests, portable ZIP generation, catalog, prompts and resumable read workflows |
 | `skills/noul-search/`, `agents/`, `commands/`, `.claude-plugin/` | Skill (router, per-journey references, evals), subagent templates, the `/noul-search-config` command and the Claude Code plugin |
 | `site/`, `scripts/build_site.py` | Website published on GitHub Pages; the tool catalog and the install page are generated |
 | `packaging/`, `scripts/build_mcpb.py`, `Dockerfile` | Single-file executable, Claude Desktop extensions (`.mcpb`) and the container image |

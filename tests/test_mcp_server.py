@@ -159,7 +159,7 @@ class McpServerTests(unittest.TestCase):
                 return listed, got
 
         listed, got = run(prompts)
-        self.assertEqual([p.name for p in listed.prompts], ["noul-research", "noul-review", "noul-write"])
+        self.assertEqual([p.name for p in listed.prompts], ["noul-research", "noul-review", "noul-write", "noul-skill"])
         text = got.messages[0].content.text
         self.assertIn("Does creatine improve memory?", text)
         self.assertIn("evidence_meter", text)
@@ -178,7 +178,7 @@ class McpServerTests(unittest.TestCase):
                 return names, missing_ok
 
         names, missing_ok = run(go)
-        self.assertEqual(names, ["noul-research"])
+        self.assertEqual(names, ["noul-research", "noul-skill"])
         self.assertFalse(missing_ok)
 
     def test_a_result_that_would_not_match_the_output_schema_becomes_an_error(self):

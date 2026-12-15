@@ -1,0 +1,33 @@
+{
+  "id": "reproducibility",
+  "version": "1.0.0",
+  "title": "Assess reproducibility",
+  "goal": "Inspect artifacts, revisions, hardware assumptions and failure modes.",
+  "intents": [
+    "reproducibility",
+    "hardware",
+    "reproducibility audit",
+    "reprodutibilidade"
+  ],
+  "inputs": "Paper ID, versions and optional hardware assumptions.",
+  "outcome": "Separate verified resources, author statements and estimates. Cite the specific limitations.",
+  "requires": [],
+  "operations": [
+    {
+      "tool": "scan_paper_artifacts",
+      "instruction": "Record whether each resource was verified or only mentioned."
+    },
+    {
+      "tool": "estimate_hardware_specs",
+      "instruction": "Label estimates and list assumptions behind them."
+    },
+    {
+      "tool": "diff_arxiv_versions",
+      "instruction": "Compare the specified versions and report what changed."
+    },
+    {
+      "tool": "detect_failure_modes",
+      "instruction": "Check each heuristic signal against its source text."
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "id": "methods",
+  "version": "1.0.0",
+  "title": "Extract methods and results",
+  "goal": "Recover equations, experimental conditions and reported measurements.",
+  "intents": [
+    "methods",
+    "benchmarks",
+    "ablation",
+    "tabelas",
+    "equações",
+    "métodos"
+  ],
+  "inputs": "Paper ID and the requested methodological detail.",
+  "outcome": "Preserve units, conditions, table headers and missing values.",
+  "requires": [],
+  "operations": [
+    {
+      "tool": "extract_benchmark_tables",
+      "instruction": "Read headers, units and experimental settings before comparing values."
+    },
+    {
+      "tool": "extract_paper_math",
+      "instruction": "Keep definitions and assumptions with each extracted expression."
+    },
+    {
+      "tool": "analyze_ablation_tables",
+      "instruction": "Check which factor differed between rows."
+    },
+    {
+      "tool": "extract_prompts_and_decoding",
+      "instruction": "Separate reported prompts and decoding settings from missing details."
+    }
+  ]
+}

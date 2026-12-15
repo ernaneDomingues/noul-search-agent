@@ -231,7 +231,24 @@ def build_app(
         tool_limiter=tool_limiter,
         concurrency=_limits.Concurrency(max_concurrency) if max_concurrency else None,
     )
-    server = _mcp.build_server(policy=policy)
+    skills = _common.skill_view(policy)
+    server = _mcp.build_server(policy=policy, skills=skills)
+
+    async def list_skills(request: Request) -> Response:
+        params = request.query_params
+        try:
+            page = skills.listing(params.get("intent", ""), int(params.get("offset", 0)), int(params.get("limit", 20)))
+        except ValueError:
+            return JSONResponse(
+                {"error": "Use a nonnegative integer offset and a limit from 1 to 100"}, status_code=400
+            )
+        return JSONResponse(page)
+
+    async def show_skill(request: Request) -> Response:
+        key = request.path_params["id"]
+        if key not in skills.skills:
+            return JSONResponse({"error": "Unknown or unavailable skill"}, status_code=404)
+        return JSONResponse(skills.plan(key))
 
     async def healthz(request: Request) -> Response:
         return JSONResponse({"status": "ok", "version": __version__})
@@ -279,6 +296,8 @@ def build_app(
         Route("/health", healthz, methods=["GET"]),
         Route("/healthz", healthz, methods=["GET"]),
         Route("/openapi.json", openapi, methods=["GET"]),
+        Route("/skills", list_skills, methods=["GET"]),
+        Route("/skills/{id}", show_skill, methods=["GET"]),
         Route("/tools", list_tools, methods=["GET"]),
         Route("/tools/{name}", call_tool, methods=["POST"]),
     ]

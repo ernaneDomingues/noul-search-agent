@@ -1,0 +1,32 @@
+{
+  "id": "citations",
+  "version": "1.0.0",
+  "title": "Explore a citation graph",
+  "goal": "Expand a corpus through documented paper relationships.",
+  "intents": [
+    "related papers",
+    "citation graph",
+    "references",
+    "grafo",
+    "artigos relacionados",
+    "referências",
+    "quem citou"
+  ],
+  "inputs": "Seed paper ID and direction of interest.",
+  "outcome": "Every new paper has a resolvable ID and the relationship is labeled.",
+  "requires": [],
+  "operations": [
+    {
+      "tool": "get_paper_references",
+      "instruction": "Follow references or citations in the requested direction."
+    },
+    {
+      "tool": "citation_graph",
+      "instruction": "Inspect the relationships around a seed paper."
+    },
+    {
+      "tool": "related_papers",
+      "instruction": "Distinguish similar work from work that actually cites the seed."
+    }
+  ]
+}

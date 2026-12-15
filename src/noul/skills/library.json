@@ -1,0 +1,24 @@
+{
+  "id": "library",
+  "version": "1.0.0",
+  "title": "Export to a research library",
+  "goal": "Deliver selected records to the requested library.",
+  "intents": [
+    "zotero",
+    "obsidian",
+    "export library"
+  ],
+  "inputs": "Selected IDs or project and the user's chosen destination.",
+  "outcome": "Report individual successes, skips and failures. Preserve the user's selection.",
+  "requires": [],
+  "operations": [
+    {
+      "tool": "export_obsidian_notes",
+      "instruction": "Export only on request to the approved vault."
+    },
+    {
+      "tool": "zotero_push",
+      "instruction": "Confirm the requested destination and report the external write receipt. Keep credentials outside the chat."
+    }
+  ]
+}

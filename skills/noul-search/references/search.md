@@ -3,6 +3,8 @@
 Read this for questions such as "what does the evidence say about X?", "does X improve Y?", literature reviews,
 finding related or cited papers, downloading PDFs and keeping a research project.
 
+For a specific follow-up, jump to the requested operation. Apply the full sequence to evidence syntheses.
+
 ## Workflow
 1. **Frame** the question and identify the discipline:
    - **Broad query?** (e.g. "LLM quantization", "creatina") → call `clarify_search_scope(query)`, ask the user its 2–3 multiple-choice questions, then call it again with `answers` and search with `refined_query` + `recommended_filters`. Skip this when the query is already specific or the user asked for a quick answer.
@@ -41,16 +43,18 @@ finding related or cited papers, downloading PDFs and keeping a research project
      flagged papers you set aside (with the meter's `excluded`/`warnings`).
    - **Papers**: `[n] Authors (year). Title. Venue. DOI (id: <paper_id>) — evidence level [OA if open_access]`.
 9. **Persist & Offer Follow-ups**:
-   - <!-- noul:project-workflow:start -->For a review that spans several steps or sessions, keep a research project: `project_list` to resume one, else `project_create`; search with `search_papers(project=slug)` so each search is logged and its results become candidates (`project_add_papers` for papers found another way), and include or exclude each with a reason (`project_set_status`); `save_research_dossier` exports it. `project_archive` hides a finished project; `project_delete` only when the user asks for it.<!-- noul:project-workflow:end -->
-   - Save the synthesis with `save_research_dossier` so the user has a permanent Markdown dossier (`./research/<slug>/README.md` inside the workspace) to converse over.
+   - When the user requests persistence and the connection supports it, use this workflow.
+     <!-- noul:project-workflow:start -->For a review that spans several steps or sessions, keep a research project: `project_list` to resume one, else `project_create`; search with `search_papers(project=slug)` so each search is logged and its results become candidates (`project_add_papers` for papers found another way), and include or exclude each with a reason (`project_set_status`); `save_research_dossier` exports it. `project_archive` hides a finished project; `project_delete` only when the user asks for it.<!-- noul:project-workflow:end -->
+   - When the user wants a persistent copy, save the synthesis with `save_research_dossier` so the user has a permanent Markdown dossier (`./research/<slug>/README.md` inside the workspace) to converse over.
    - Remind the user they can ask follow-up questions across the papers (`query_fulltexts`), request **related/cited papers** (`related_papers`), **download Open Access PDFs** (`download_papers`), or **export citations** (`export_papers` as BibTeX/RIS/CSV/CSL-JSON).
 
 ## Follow-ups
+- For research gaps, use `get_thematic_insights` on the selected papers. Label ideas from `generate_research_hypotheses` as proposals and specify what evidence could test each one.
 - **"Tell me more about method/dosage/results in papers X and Y"**: Call `query_fulltexts(ids=[...], question="...")` and answer with exact excerpts, citing section/page.
 - **"Find papers similar to [n] or cited by [n]"**: Call `related_papers(id="...", relation="all" | "similar" | "references" | "citing")` and present the top matches with their evidence levels.
 - **"Download the PDFs of these papers"**: Call `download_papers(ids=[...])` (optionally `output_dir` inside the workspace) and report the saved file paths (or official DOI links if paywalled).
 
-## Research projects (multi-step or multi-session work)
+## Research projects (when persistence is requested and writes are available)
 - At the start, call `project_list`: if a project matches the topic, `project_get` it and continue from its
   included/candidate papers and notes instead of searching from scratch. Otherwise `project_create(title, question)`.
 - Search with `search_papers(..., project=<slug>)`: the query, its filters and how many papers it found are logged in

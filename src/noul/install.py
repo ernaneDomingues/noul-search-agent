@@ -19,6 +19,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from noul.skills import bundles
+
 HERE = Path(__file__).resolve().parent
 # Repository root of a source checkout (src/noul/install.py -> repo); wheels ship templates under share/.
 REPO = HERE.parent.parent
@@ -177,6 +179,8 @@ class Install:
     operation goes through it, so `dry` and `uninstall` are honoured in one place."""
 
     dry: bool = False
+    check: bool = False
+    skill_only: bool = False
     uninstall: bool = False
     runner: str = "python"
     assets: Path = REPO
@@ -202,6 +206,10 @@ class Install:
         """Copy the running executable and its templates to app_dir(); returns that folder (also in dry-run)."""
         root, target = app_dir(), frozen_target()
         source = Path(sys.executable).resolve()
+        if self.check:
+            if not target.is_file() or not os.access(target, os.X_OK):
+                self.fail(f"Missing or non-executable runtime: {target}")
+            return root
         if source != target.resolve():
             self.log(f"copy {source} -> {target}")
             if not self.dry:
@@ -239,6 +247,10 @@ class Install:
         dst = Path(os.path.realpath(dst))
         if dst.is_file() and dst.read_text(encoding="utf-8", errors="replace") == text:
             return self.log(f"unchanged {dst}")
+        if self.check:
+            self.errors.append(str(dst))
+            self.log(f"outdated or missing: {dst}")
+            return
         if keep_backup:
             self.backup(dst)
         self.log(f"write {dst}")
@@ -253,13 +265,21 @@ class Install:
                 shutil.rmtree(p) if p.is_dir() else p.unlink()
 
     def skill(self, root):
-        dst = root / "noul-search"
+        dst = root / bundles.ROUTER
+        files = bundles.router_files(self.assets, "noul" if self.skill_only else self.cli_command())
+        if dst.is_symlink() or (dst / "references").is_symlink():
+            raise OSError(f"Skill directory links to another location. Manage it at its source: {dst}")
         if self.uninstall:
-            return self.remove(dst)
-        self.write(dst / "SKILL.md", self.render(self.assets / "skills/noul-search/SKILL.md"))
-        # The skill is layered: SKILL.md routes to one reference per journey (search, review, writing, submission).
-        for ref in sorted((self.assets / "skills/noul-search/references").glob("*.md")):
-            self.write(dst / "references" / ref.name, self.render(ref))
+            for name in files:
+                if (dst / name).is_file():
+                    self.remove(dst / name)
+            # Leave extra user files in place.
+            for folder in (dst / "references", dst):
+                if not self.dry and folder.is_dir() and not folder.is_symlink() and not any(folder.iterdir()):
+                    folder.rmdir()
+            return
+        for name, text in files.items():
+            self.write(dst / name, text)
 
     def template(self, dst, folder, src):
         """Install (or remove) one rendered template of `folder` (`agents`, `commands`) at `dst`."""
@@ -304,7 +324,10 @@ class Install:
                 return
             servers.pop("noul")
         else:
-            servers["noul"] = self.server_entry(**(entry or {}))
+            desired = self.server_entry(**(entry or {}))
+            if servers.get("noul") == desired:
+                return self.log(f"unchanged {path}")
+            servers["noul"] = desired
         self.write(path, json.dumps(cfg, indent=2, ensure_ascii=False) + "\n", keep_backup=True)
 
     def server_entry(self, type=None, **extra):
@@ -317,8 +340,23 @@ class Install:
 # Clients: what installing Noul means for each app
 
 
+def _codex_skills():
+    # Refresh an existing legacy installation in place to avoid duplicate skill entries.
+    current, legacy = HOME / ".agents/skills", HOME / ".codex/skills"
+    if (legacy / "noul-search/SKILL.md").is_file() and not (current / "noul-search/SKILL.md").exists():
+        return legacy
+    return current
+
+
+SKILL_ROOTS = {
+    "claude": lambda: HOME / ".claude/skills",
+    "codex": _codex_skills,
+    "copilot": lambda: HOME / ".copilot/skills",
+    "antigravity": lambda: HOME / ".gemini/config/skills",
+}
+
+
 def _claude(run):
-    run.skill(HOME / ".claude/skills")
     run.template(HOME / ".claude/agents/noul-researcher.md", "agents", "claude-noul-researcher.md")
     run.template(HOME / ".claude/commands/noul-search-config.md", "commands", "noul-search-config.md")
     run.json_mcp(HOME / ".claude.json", {"type": "stdio", "env": {}})
@@ -338,18 +376,13 @@ def _cursor(run):
 
 
 def _copilot(run):
-    run.skill(HOME / ".copilot/skills")
     run.template(HOME / ".copilot/agents/noul-researcher.agent.md", "agents", "copilot-noul-researcher.agent.md")
     run.json_mcp(HOME / ".copilot/mcp-config.json", {"type": "local", "tools": ["*"]})
 
 
 def _codex(run):
-    run.skill(HOME / ".codex/skills")
-    snippet = run.render(run.assets / "agents/AGENTS.snippet.md", HOME / ".codex/skills/noul-search/SKILL.md")
+    snippet = run.render(run.assets / "agents/AGENTS.snippet.md", _codex_skills() / "noul-search/SKILL.md")
     run.patch_block(HOME / ".codex/AGENTS.md", snippet, *MARK)
-    config = HOME / ".codex/config.toml"
-    if not run.uninstall and _declares_noul_table_outside_markers(config):
-        return run.fail(f"{config} already declares [mcp_servers.noul] outside Noul's block; left untouched.")
     cmd, args = run.mcp_command()
     toml = f"[mcp_servers.noul]\ncommand = {_toml_str(cmd)}\nargs = [{', '.join(_toml_str(a) for a in args)}]"
     run.patch_block(HOME / ".codex/config.toml", toml, *TOML_MARK)
@@ -380,7 +413,6 @@ def _gemini(run):
 
 
 def _antigravity(run):
-    run.skill(HOME / ".gemini/config/skills")
     run.json_mcp(HOME / ".gemini/antigravity/mcp_config.json", {"env": {}})
 
 
@@ -466,9 +498,25 @@ def _parse_args(argv):
         help="How agents start the MCP server: this Python interpreter (default) or `uvx` "
         "(default from $NOUL_INSTALL_RUNNER)",
     )
+    ap.add_argument(
+        "--skill-only",
+        action="store_true",
+        help=f"Install just the portable instructions for named targets ({', '.join(SKILL_ROOTS)}), without MCP setup",
+    )
     ap.add_argument("--dry-run", action="store_true", help="Only print what would change")
     ap.add_argument("--uninstall", action="store_true", help="Remove everything installed by Noul")
+    ap.add_argument(
+        "--check", action="store_true", help="Check managed host configuration and skill files without writing"
+    )
     a = ap.parse_args(argv)
+    if "chatgpt" in a.targets:
+        ap.error("Use noul skill pack and upload noul-search.zip in ChatGPT where Skills uploads are enabled.")
+    if a.check and a.uninstall:
+        ap.error("--check and --uninstall cannot be combined")
+    if a.skill_only and (a.all or not a.targets or set(a.targets) - SKILL_ROOTS.keys()):
+        ap.error(
+            f"--skill-only needs explicit targets from {', '.join(SKILL_ROOTS)}. For chat uploads use noul skill pack."
+        )
     bad = [x for x in a.targets if x not in TARGETS]
     if bad:
         ap.error(f"unknown target(s): {', '.join(bad)}. Choose from: {', '.join(TARGETS)}")
@@ -486,16 +534,35 @@ def _chosen_targets(a, run):
     return list(TARGETS)
 
 
+def _install_target(run: Install, name: str) -> None:
+    if name == "codex" and not (run.skill_only or run.uninstall):
+        config = HOME / ".codex/config.toml"
+        if _declares_noul_table_outside_markers(config):
+            run.fail(f"{config} already declares [mcp_servers.noul] outside Noul's block. Try --skill-only.")
+            return
+    if name in SKILL_ROOTS:
+        run.skill(SKILL_ROOTS[name]())
+    if not run.skill_only:
+        TARGETS[name].install(run)
+
+
 def main(argv=None):
     a = _parse_args(argv)
-    run = Install(dry=a.dry_run, uninstall=a.uninstall, runner=a.runner or _default_runner(), assets=_asset_root())
+    run = Install(
+        dry=a.dry_run or a.check,
+        check=a.check,
+        skill_only=a.skill_only,
+        uninstall=a.uninstall,
+        runner=a.runner or _default_runner(),
+        assets=_asset_root(),
+    )
     if not (run.assets / "skills/noul-search/SKILL.md").is_file():
         print(
             f"ERROR: Noul skill/agent templates not found (looked in {REPO} and {sys.prefix}/share/{PKG}).",
             file=sys.stderr,
         )
         return 1
-    frozen_copy = FROZEN and run.runner == "python"
+    frozen_copy = FROZEN and run.runner == "python" and not run.skill_only
     if frozen_copy and not run.uninstall:
         try:
             run.install_root = run.deploy_frozen()
@@ -503,7 +570,7 @@ def main(argv=None):
             print(f"ERROR: could not copy Noul to {app_dir()}: {e}", file=sys.stderr)
             return 1
 
-    if not run.uninstall:
+    if not run.uninstall and not run.skill_only:
         cmd, args = run.mcp_command()
         how = "executable" if frozen_copy else run.runner
         print(f"MCP server command ({how}): {' '.join(_q(x) for x in [cmd, *args])}")
@@ -514,7 +581,7 @@ def main(argv=None):
     for name in targets:
         print(f"== {name}")
         try:
-            TARGETS[name].install(run)
+            _install_target(run, name)
         except OSError as e:
             run.fail(f"{name}: {e}")
     if FROZEN and run.uninstall and a.all and not run.errors:
@@ -524,10 +591,20 @@ def main(argv=None):
         if Path(sys.executable).resolve() != frozen_target().resolve():
             run.remove(frozen_target())
 
+    if a.check:
+        if run.errors:
+            options = " --skill-only" if run.skill_only else f" --runner {run.runner}"
+            print(f"To refresh, run noul install {' '.join(targets)}{options}", file=sys.stderr)
+        return int(bool(run.errors))
     if run.errors:
-        print(f"\nFinished with {len(run.errors)} error(s); the affected files were not modified.", file=sys.stderr)
+        print(
+            f"\nFinished with {len(run.errors)} error(s). Review the messages above for any incomplete installations.",
+            file=sys.stderr,
+        )
         return 1
-    if not run.uninstall and not run.dry:
+    if run.skill_only and not (run.uninstall or run.dry):
+        print("Skill installed. Start a new session. Connect Noul MCP or install the CLI for live retrieval.")
+    elif not run.uninstall and not run.dry:
         print(
             "\nDone. Next: set a contact email so Unpaywall / polite API pools can be used (optional):\n"
             "  - Claude Code: /noul-search-config email:you@university.edu\n"

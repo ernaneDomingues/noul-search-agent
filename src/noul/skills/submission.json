@@ -1,0 +1,28 @@
+{
+  "id": "submission",
+  "version": "1.0.0",
+  "title": "Prepare a submission or rebuttal",
+  "goal": "Check venue requirements and draft responses grounded in the manuscript.",
+  "intents": [
+    "rebuttal",
+    "submission",
+    "submissão",
+    "resposta aos revisores",
+    "pre submission",
+    "pré submissão",
+    "responder revisores"
+  ],
+  "inputs": "Manuscript, venue requirements and reviewer comments.",
+  "outcome": "Link each response to its source and mark pending experiments explicitly.",
+  "requires": [],
+  "operations": [
+    {
+      "tool": "audit_submission_readiness",
+      "instruction": "Audit the draft for the target venue, checking signals against the source."
+    },
+    {
+      "tool": "parse_and_draft_rebuttal",
+      "instruction": "Address each reviewer point using material the author can substantiate."
+    }
+  ]
+}
