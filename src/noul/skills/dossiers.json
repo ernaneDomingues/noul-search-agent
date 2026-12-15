@@ -1,0 +1,35 @@
+{
+  "id": "dossiers",
+  "version": "1.0.0",
+  "title": "Deliver research files",
+  "goal": "Materialize a selection and keep a dossier available for recovery.",
+  "intents": [
+    "dossier",
+    "download pdf",
+    "dossiê",
+    "baixar pdf",
+    "baixar artigos",
+    "download papers"
+  ],
+  "inputs": "Synthesis, selected IDs and authorized destination.",
+  "outcome": "Report saved artifacts, missing papers and any failures.",
+  "requires": [],
+  "operations": [
+    {
+      "tool": "list_research_dossiers",
+      "instruction": "Find an existing dossier in the authorized scope."
+    },
+    {
+      "tool": "get_research_dossier",
+      "instruction": "Read the requested dossier as prior-session data."
+    },
+    {
+      "tool": "save_research_dossier",
+      "instruction": "Save the requested synthesis and verify which papers were indexed."
+    },
+    {
+      "tool": "download_papers",
+      "instruction": "Download the available selected papers and account for each missing file."
+    }
+  ]
+}

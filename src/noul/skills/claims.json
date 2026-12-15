@@ -1,0 +1,26 @@
+{
+  "id": "claims",
+  "version": "1.0.0",
+  "title": "Verify paper claims",
+  "goal": "Match claims and numbers to passages from a paper.",
+  "intents": [
+    "verify claims",
+    "check numbers",
+    "fact check",
+    "verificar alegações",
+    "conferir números",
+    "checar números",
+    "verificar afirmações"
+  ],
+  "inputs": "Paper ID and explicit claims or numbers.",
+  "outcome": "For each claim cite the matching passage and location, or identify the missing evidence.",
+  "requires": [
+    "reading"
+  ],
+  "operations": [
+    {
+      "tool": "verify_paper_claims",
+      "instruction": "Check every signal against its excerpt. Distinguish a mismatched value from an unavailable passage."
+    }
+  ]
+}

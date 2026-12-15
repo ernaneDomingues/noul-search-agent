@@ -18,6 +18,7 @@ hiddenimports = collect_submodules("noul")
 # mcp.cli needs the optional `typer` and is not used by Noul.
 hiddenimports += collect_submodules("mcp", filter=lambda name: not name.startswith("mcp.cli"))
 datas += collect_data_files("mcp")
+datas += collect_data_files("noul.skills", includes=["*.json"])
 for package in ("mcp_types", "uvicorn", "starlette", "sse_starlette", "pypdf", "httpx", "anyio"):
     pkg_datas, pkg_binaries, pkg_hidden = collect_all(package)
     datas += pkg_datas

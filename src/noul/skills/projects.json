@@ -1,0 +1,48 @@
+{
+  "id": "projects",
+  "version": "1.0.0",
+  "title": "Manage research projects",
+  "goal": "Keep a review's screening decisions and history across sessions.",
+  "intents": [
+    "research project",
+    "project",
+    "projeto"
+  ],
+  "inputs": "Project identifier, selection criteria and requested change.",
+  "outcome": "Retain reasons and history. Confirm permanent deletion against the exact preview token.",
+  "requires": [],
+  "operations": [
+    {
+      "tool": "project_list",
+      "instruction": "Find a project to resume."
+    },
+    {
+      "tool": "project_get",
+      "instruction": "Read its selection, notes and search history."
+    },
+    {
+      "tool": "project_create",
+      "instruction": "Create a project when persistence is requested."
+    },
+    {
+      "tool": "project_add_papers",
+      "instruction": "Add identified candidates to the chosen project."
+    },
+    {
+      "tool": "project_set_status",
+      "instruction": "Record inclusion or exclusion with a reason. Log searches in the chosen project so their candidates and filters can be recovered."
+    },
+    {
+      "tool": "project_note",
+      "instruction": "Attach the user's note to the appropriate project or paper."
+    },
+    {
+      "tool": "project_archive",
+      "instruction": "Archive or reopen when requested."
+    },
+    {
+      "tool": "project_delete",
+      "instruction": "Preview first. Obtain user confirmation for this exact state before committing deletion."
+    }
+  ]
+}

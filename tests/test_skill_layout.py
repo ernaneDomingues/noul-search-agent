@@ -2,6 +2,7 @@
 
 import io
 import re
+import shlex
 import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
@@ -68,16 +69,14 @@ class SkillLayoutTests(unittest.TestCase):
     def test_cli_subcommands_listed_in_the_skill_exist(self):
         from noul import cli
 
-        out = io.StringIO()
-        with redirect_stdout(out), self.assertRaises(SystemExit):
-            cli.main(["--help"])
-        choices = set(re.search(r"\{([a-z,-]+)\}", out.getvalue()).group(1).split(","))
-        router = (SKILL / "SKILL.md").read_text(encoding="utf-8")
-        listed = re.search(r"If MCP is unavailable.*?\(also (.*?)\)", router, re.S)
-        self.assertIsNotNone(listed)
-        for sub in re.findall(r"`([a-z-]+)`", listed.group(1)):
-            with self.subTest(subcommand=sub):
-                self.assertIn(sub, choices)
+        parser = cli.build_parser()
+        commands = []
+        for path in [SKILL / "SKILL.md", *sorted((SKILL / "references").glob("*.md"))]:
+            commands.extend(re.findall(r"`noul ([^`]+)`", path.read_text(encoding="utf-8")))
+        self.assertTrue(commands)
+        for command in commands:
+            with self.subTest(command=command):
+                self.assertIsNotNone(parser.parse_args(shlex.split(command))._command)
 
     def test_installer_copies_the_references(self):
         from noul import install

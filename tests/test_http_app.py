@@ -128,7 +128,7 @@ class HttpAppTests(unittest.TestCase):
             names = {t["name"] for t in c.get("/tools", headers=AUTH).json()["tools"]}
             self.assertEqual(len(names), 16)  # research profile (23) minus its 7 write tools
             spec = c.get("/openapi.json", headers=AUTH).json()
-            self.assertEqual({p.rsplit("/", 1)[1] for p in spec["paths"]}, names)
+            self.assertEqual({p.rsplit("/", 1)[1] for p in spec["paths"] if p.startswith("/tools/")}, names)
             ok = c.post("/tools/evidence_meter", json={"items": [{"stance": "supportive"}]}, headers=AUTH)
             self.assertEqual(ok.json()["total_papers"], 1)
             self.assertEqual(c.post("/tools/nope", json={}, headers=AUTH).status_code, 404)

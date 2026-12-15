@@ -47,6 +47,9 @@ version = { attr = "noul.__version__" }
 where = ["src"]
 
 # Templates used by `noul-install` (looked up under <prefix>/share/noul-search-agent).
+[tool.setuptools.package-data]
+"noul.skills" = ["*.json"]
+
 [tool.setuptools.data-files]
 "share/noul-search-agent/skills/noul-search" = ["skills/noul-search/SKILL.md"]
 "share/noul-search-agent/skills/noul-search/references" = ["skills/noul-search/references/*.md"]

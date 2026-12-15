@@ -34,6 +34,8 @@ if str(ROOT / "src") not in sys.path:
 
 import noul  # noqa: E402
 from noul import registry  # noqa: E402
+from noul.core.catalog import Catalog  # noqa: E402
+from noul.orchestrator import journeys  # noqa: E402
 from noul.server import mcp as mcp_server  # noqa: E402
 
 MCPB_CLI = "@anthropic-ai/mcpb@2.1.2"
@@ -98,6 +100,7 @@ def manifest(variant, platform=None):
     else:
         raise ValueError(f"unknown variant {variant!r}")
     catalog = registry.catalog("all")
+    skill_view = Catalog.load(registry.TOOLS).view(registry.TOOLS)
     return {
         "manifest_version": "0.4",
         "name": "noul",
@@ -126,7 +129,7 @@ def manifest(variant, platform=None):
                 "name": name,
                 "description": spec["description"],
                 "arguments": [a for a, _, _ in spec["arguments"]],
-                "text": _mcpb_template(spec["template"]),
+                "text": _mcpb_template(journeys.render(name, skill_view)),
             }
             for name, spec in mcp_server.PROMPTS.items()
         ],

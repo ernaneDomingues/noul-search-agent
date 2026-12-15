@@ -1,0 +1,26 @@
+{
+  "id": "reading",
+  "version": "1.0.0",
+  "title": "Read source passages",
+  "goal": "Recover the evidence supporting a specific question.",
+  "intents": [
+    "read full text",
+    "passages",
+    "fulltext",
+    "trechos",
+    "texto completo"
+  ],
+  "inputs": "Paper IDs and a question about their contents.",
+  "outcome": "Return passage locations, source type, and the limits of abstract-only material.",
+  "requires": [],
+  "operations": [
+    {
+      "tool": "get_fulltext",
+      "instruction": "Read a single paper and keep its section and page when available."
+    },
+    {
+      "tool": "query_fulltexts",
+      "instruction": "Retrieve matching passages across papers. Keep the paper ID on each excerpt."
+    }
+  ]
+}

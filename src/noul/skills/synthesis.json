@@ -1,0 +1,34 @@
+{
+  "id": "synthesis",
+  "version": "1.0.0",
+  "title": "Synthesize evidence",
+  "goal": "Compare findings and present the strength and limitations of the evidence.",
+  "intents": [
+    "synthesis",
+    "evidence meter",
+    "compare studies",
+    "síntese",
+    "comparar estudos",
+    "literature review",
+    "revisão de literatura",
+    "revisão sistemática",
+    "comparar artigos",
+    "medidor de evidências"
+  ],
+  "inputs": "Question, retrieved papers and host-assigned stances.",
+  "outcome": "Give a 150–300 word synthesis with numbered citations, a study table, limitations and a paper list with identifiers. Report raw and weighted meter percentages for directional questions. Explain exclusions and include the medical-advice note for health topics.",
+  "requires": [
+    "search",
+    "reading"
+  ],
+  "operations": [
+    {
+      "tool": "compare_papers",
+      "instruction": "Compare study designs, interventions, outcomes and uncertainty across the corpus."
+    },
+    {
+      "tool": "evidence_meter",
+      "instruction": "For directional questions, classify each study from its text and use the tool's percentages. Exclude retracted findings."
+    }
+  ]
+}

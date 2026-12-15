@@ -1,0 +1,35 @@
+{
+  "id": "search",
+  "version": "1.0.0",
+  "title": "Find scientific literature",
+  "goal": "Retrieve a deduplicated corpus across scholarly sources.",
+  "intents": [
+    "search",
+    "find papers",
+    "literature search",
+    "buscar",
+    "pesquisar",
+    "encontrar artigos",
+    "buscar artigos",
+    "busca de artigos",
+    "busca bibliográfica",
+    "pesquisa bibliográfica"
+  ],
+  "inputs": "Research question, source choices and optional eligibility filters.",
+  "outcome": "Return IDs, sources and coverage warnings. Distinguish an empty result from a failed source.",
+  "requires": [],
+  "operations": [
+    {
+      "tool": "search_papers",
+      "instruction": "Search with two to four complementary English phrasings and sources appropriate to the discipline. Preserve filters and source failures."
+    },
+    {
+      "tool": "get_paper",
+      "instruction": "Check key papers for retraction, expressions of concern and publication links. Cite a retraction only as retracted. Confirm title/author matches before preferring a published version."
+    },
+    {
+      "tool": "detect_paper_domain",
+      "instruction": "Inspect classification signals if domain choice changes eligibility."
+    }
+  ]
+}

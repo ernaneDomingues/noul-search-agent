@@ -1,0 +1,37 @@
+{
+  "id": "writing",
+  "version": "1.0.0",
+  "title": "Write a manuscript section",
+  "goal": "Structure, cite and audit a manuscript against retrieved evidence.",
+  "intents": [
+    "manuscript",
+    "related work",
+    "writing",
+    "redação",
+    "manuscrito",
+    "escrever artigo",
+    "auditar rascunho",
+    "trabalhos relacionados"
+  ],
+  "inputs": "Draft, topic, relevant papers and venue.",
+  "outcome": "Preserve the author's voice, attach retrieved citations and flag unsupported claims.",
+  "requires": [],
+  "operations": [
+    {
+      "tool": "generate_manuscript_blueprint",
+      "instruction": "Plan the sections around the actual hypothesis and reported findings."
+    },
+    {
+      "tool": "synthesize_related_work",
+      "instruction": "Group studies by contribution and distinguish incompatible settings."
+    },
+    {
+      "tool": "recommend_citations",
+      "instruction": "Verify that a recommended reference supports the claim."
+    },
+    {
+      "tool": "audit_manuscript_draft",
+      "instruction": "Prioritize justified edits with locations in the draft."
+    }
+  ]
+}

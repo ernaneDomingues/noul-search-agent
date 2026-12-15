@@ -1,0 +1,31 @@
+{
+  "id": "review",
+  "version": "1.0.0",
+  "title": "Review a scientific paper",
+  "goal": "Apply a domain rubric to claims and experimental evidence.",
+  "intents": [
+    "review paper",
+    "peer review",
+    "revisar artigo",
+    "parecer",
+    "revisão por pares",
+    "revisar paper",
+    "avaliação crítica"
+  ],
+  "inputs": "Paper ID, discipline and review scope.",
+  "outcome": "Write a reasoned review with located excerpts and questions for the authors. State limits of extraction.",
+  "requires": [
+    "claims",
+    "reproducibility"
+  ],
+  "operations": [
+    {
+      "tool": "review_paper",
+      "instruction": "Gather the domain rubric and supporting material. The host writes the recommendation."
+    },
+    {
+      "tool": "review_paper_scientific",
+      "instruction": "Compatibility alias for the review operation. Choose one review call."
+    }
+  ]
+}

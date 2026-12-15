@@ -15,6 +15,7 @@ from noul import api as _api
 from noul import errors as _errors
 from noul import log as _log
 from noul import registry as _registry
+from noul.core import catalog as _catalog
 from noul.server import limits as _limits
 
 DEFAULT_PORT = 8765
@@ -106,6 +107,11 @@ def visible_tools(profile=None, allow_write=True, public=False):
     return [_with_public_bounds(t) for t in tools] if public else tools
 
 
+def skill_view(policy: Policy) -> _catalog.SkillView:
+    names = {t["name"] for t in visible_tools(policy.profile, policy.allow_write, policy.public)}
+    return _catalog.installed(_registry.TOOLS).view(names)
+
+
 def _without_write_args(tool):
     """A read tool as a server without write access offers it: the arguments that would make it write (e.g.
     `project` of search_papers, refused on such a server) leave the schema, and the hints say it only reads."""
@@ -169,7 +175,35 @@ def _hoist_defs(schema, components, prefix):
 
 def openapi_spec(host=f"http://localhost:{DEFAULT_PORT}", exclude=(), profile=None, allow_write=True, public=False):
     """OpenAPI 3.1 document for the REST tool endpoints (`POST /tools/<name>`), e.g. for ChatGPT Actions."""
-    paths = {}
+    paths = {
+        "/skills": {
+            "get": {
+                "operationId": "list_scientific_skills",
+                "summary": "Discover scientific workflows available on this connection",
+                "parameters": [
+                    {"in": "query", "name": "intent", "schema": {"type": "string"}},
+                    {"in": "query", "name": "offset", "schema": {"type": "integer", "minimum": 0, "default": 0}},
+                    {
+                        "in": "query",
+                        "name": "limit",
+                        "schema": {"type": "integer", "minimum": 1, "maximum": 100, "default": 20},
+                    },
+                ],
+                "responses": {"200": {"description": "Catalog digest and skill summaries"}},
+            }
+        },
+        "/skills/{id}": {
+            "get": {
+                "operationId": "get_scientific_skill",
+                "summary": "Read a versioned skill with its prerequisites and available operations",
+                "parameters": [{"in": "path", "name": "id", "required": True, "schema": {"type": "string"}}],
+                "responses": {
+                    "200": {"description": "Skill plan"},
+                    "404": {"description": "Unknown or unavailable skill"},
+                },
+            }
+        },
+    }
     components: dict[Any, Any] = {}
     for item in visible_tools(profile, allow_write, public):
         name = item["name"]

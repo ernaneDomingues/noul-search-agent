@@ -22,6 +22,7 @@ from pydantic import BaseModel, ValidationError
 from noul import errors as _errors
 from noul import log as _log
 from noul import workspace as _workspace
+from noul.core import execution as _execution
 from noul.evidence import untrusted as _untrusted
 
 _JSON_TYPES: dict[Any, str] = {str: "string", int: "integer", float: "number", bool: "boolean", dict: "object"}
@@ -393,7 +394,14 @@ def call(name: str, args: Any = None, caps: Mapping[str, int | None] | None = No
             kwargs[k] = [x.model_dump(exclude_unset=True) if isinstance(x, BaseModel) else x for x in v]
     trace_id = uuid.uuid4().hex[:12]
     started = time.perf_counter()
-    _log.logger.debug("tool start name=%s trace_id=%s args=%s", name, trace_id, sorted(kwargs))
+    _log.logger.debug(
+        "tool start name=%s trace_id=%s run_id=%s step_id=%s args=%s",
+        name,
+        trace_id,
+        _execution.run_id.get(),
+        _execution.step_id.get(),
+        sorted(kwargs),
+    )
     try:
         result = t.fn(**kwargs)
     except Exception as exc:

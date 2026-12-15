@@ -1,0 +1,27 @@
+{
+  "id": "scope",
+  "version": "1.0.0",
+  "title": "Frame a research question",
+  "goal": "Refine a broad question into a searchable scope.",
+  "intents": [
+    "clarify",
+    "narrow down",
+    "scope",
+    "delimitar",
+    "refinar",
+    "escopo"
+  ],
+  "inputs": "Question and optional population, outcome or domain.",
+  "outcome": "A specific question can proceed immediately. For a broad question, record the user's choices and the resulting filters.",
+  "requires": [],
+  "operations": [
+    {
+      "tool": "clarify_search_scope",
+      "instruction": "Ask the returned questions only if clarification is needed. Apply the answers to the refined query."
+    },
+    {
+      "tool": "suggest_boolean_queries",
+      "instruction": "Offer query variants when terminology is uncertain."
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "id": "hypotheses",
+  "version": "1.0.0",
+  "title": "Identify research gaps",
+  "goal": "Distinguish observed patterns from questions for future work.",
+  "intents": [
+    "research gaps",
+    "hypotheses",
+    "lacunas",
+    "hipóteses"
+  ],
+  "inputs": "Corpus IDs and research topic.",
+  "outcome": "Link each hypothesis to observed evidence and identify a test that could settle it.",
+  "requires": [],
+  "operations": [
+    {
+      "tool": "get_thematic_insights",
+      "instruction": "Identify themes in the selected records and check their scope."
+    },
+    {
+      "tool": "generate_research_hypotheses",
+      "instruction": "Develop testable questions and explicitly label inference."
+    }
+  ]
+}

@@ -17,6 +17,7 @@ from typing import Any
 from noul import config as _config
 from noul import registry
 from noul.cli import pretty as _pretty
+from noul.cli import skills as _skills
 
 Namespace = argparse.Namespace
 Argument = tuple[tuple[str, ...], dict[str, Any]]
@@ -364,6 +365,10 @@ def _config_key_options(parser):
 
 
 def _tool(a):
+    if a.schema:
+        if a.list or not a.name or a.name not in registry.TOOLS:
+            raise ValueError("Use noul tool NAME --schema with a name from noul tool --list")
+        return registry.input_schema(a.name)
     if a.list or not a.name:
         return {"tools": list(registry.TOOLS)}
     return registry.call(a.name, _json_option(sys.stdin.read() if a.args == "-" else a.args, "--args"))
@@ -377,11 +382,51 @@ GROUPS: dict[str, str | None] = {
     "bibtex": "BibTeX sanitizer and preprint-to-published resolver",
     "rebuttal": "Peer-review Rebuttal Copilot",
     "gatekeeper": "Pre-submission & desk-reject gatekeeper",
+    "skill": "Discover, plan and execute versioned scientific skills",
     "dossier": None,
     "project": "Persistent research projects (question, papers with status, notes)",
 }
 
+WORKERS = arg("--workers", type=int, default=1, help="Local read concurrency (1-8, default 1)")
 COMMANDS: tuple[Command, ...] = (
+    Command(
+        "skill list",
+        (
+            arg("--intent", default="", help="Filter by task or skill name"),
+            arg("--offset", type=int, default=0),
+            arg("--limit", type=int, default=20),
+            PRETTY,
+        ),
+        _skills.list_skills,
+        pretty=_skills.pretty_list,
+        help="Find procedures by name or task in English or Portuguese",
+    ),
+    Command("skill runs", (), _skills.runs, help="List recent saved runs for this workspace"),
+    Command(
+        "skill show",
+        (ID, PRETTY),
+        _skills.show,
+        pretty=_skills.pretty_show,
+        help="Show a skill and its ordered prerequisites",
+    ),
+    Command(
+        "skill pack",
+        (
+            arg("id", nargs="?", help="Built-in procedure ID (omit for the main noul-search skill)"),
+            arg("--all", action="store_true", help="Build the main skill and all built-in procedures separately"),
+            arg("--out", type=Path, default=Path("dist/skills"), help="ZIP output directory (default dist/skills)"),
+        ),
+        _skills.pack,
+        help="Build portable skill ZIPs for upload or manual installation",
+    ),
+    Command(
+        "skill run",
+        (ID, WORKERS, arg("--save", action="store_true", help="Checkpoint results in the local Noul folder")),
+        _skills.run,
+        setup=_skills.setup,
+        help="Execute a scientific read workflow",
+    ),
+    Command("skill resume", (ID, WORKERS), _skills.resume, help="Retry unfinished reads of a saved run"),
     Command(
         "search",
         (
@@ -875,6 +920,7 @@ COMMANDS: tuple[Command, ...] = (
             arg("name", nargs="?", help="Tool name (omit with --list)"),
             arg("--args", default="{}", help='JSON object of arguments, e.g. \'{"query": "..."}\', or - for stdin'),
             arg("--list", action="store_true", help="List the tool names and exit"),
+            arg("--schema", action="store_true", help="Show the tool input schema without executing it"),
         ),
         _tool,
         help="Run any MCP tool by name with JSON arguments (same contract as MCP)",

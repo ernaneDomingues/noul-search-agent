@@ -3,7 +3,7 @@
 
 Reads the tool registry (`noul.registry`) and `noul.__version__`, generates `site/tools-reference.json`,
 synchronizes the interactive MCP Tools Catalog inside `site/index.html`, and rewrites what is generated in the
-SKILL, agent templates and README: the tool lists between `<!-- noul:tools:start -->` / `<!-- noul:tools:end -->`
+agent templates and README: the tool lists between `<!-- noul:tools:start -->` / `<!-- noul:tools:end -->`
 and the research-project workflow between `<!-- noul:project-workflow:start/end -->`. It also sets the
 `description` and `version` of the plugin and extension manifests.
 Run with `--check` in CI to verify that everything generated is up-to-date."""
@@ -21,7 +21,9 @@ if str(ROOT / "src") not in sys.path:
 
 import noul  # noqa: E402
 from noul import registry  # noqa: E402
+from noul.core import catalog  # noqa: E402
 from noul.server import common as noul_server  # noqa: E402
+from noul.skills import bundles  # noqa: E402
 
 SITE_DIR = ROOT / "site"
 INDEX_HTML = SITE_DIR / "index.html"
@@ -84,10 +86,6 @@ DOC_START = "<!-- noul:tools:start -->"
 DOC_END = "<!-- noul:tools:end -->"
 
 
-def _inline_list(payload: dict) -> str:
-    return ", ".join(f"`{t['name']}`" for t in payload["tools"])
-
-
 def _readme_table(payload: dict) -> str:
     rows = ["", "| Tool | What it does | Profile | Writes to disk |", "|---|---|---|---|"]
     flags = {t["name"]: t for t in registry.catalog()}
@@ -119,9 +117,6 @@ def _project_workflow(payload: dict) -> str:
 
 # (file, start marker, end marker, renderer of the text placed between the markers)
 DOC_TARGETS = [
-    (ROOT / "skills/noul-search/SKILL.md", DOC_START, DOC_END, _inline_list),
-    (ROOT / "agents/AGENTS.snippet.md", DOC_START, DOC_END, _inline_list),
-    (ROOT / "agents/claude-noul-researcher.md", DOC_START, DOC_END, _inline_list),
     (ROOT / "README.md", DOC_START, DOC_END, _readme_table),
     (ROOT / "agents/claude-noul-researcher.md", WORKFLOW_START, WORKFLOW_END, _project_workflow),
     (ROOT / "skills/noul-search/references/search.md", WORKFLOW_START, WORKFLOW_END, _project_workflow),
@@ -222,6 +217,11 @@ def render_install_html(cfg: dict) -> str:
           <p class="connector-pending">The public connector is not live yet. Until then, use one of the options below.</p>"""
         editors = """
           <p class="connector-pending">The one-click buttons will appear here once the public connector is live.</p>"""
+    skills = catalog.Catalog.load(registry.TOOLS).skills
+    skill_links = "\n".join(
+        f'              <li><a href="skills/{bundles.specialist_name(skill.id)}.zip" download>{esc(skill.title)}</a></li>'
+        for skill in sorted(skills, key=lambda skill: skill.title)
+    )
     downloads = [
         ("windows", "Windows (x64)", "noul-windows-x64.exe"),
         ("macos", "macOS (Apple Silicon)", "noul-macos-arm64.tar.gz"),
@@ -266,6 +266,19 @@ def render_install_html(cfg: dict) -> str:
             <span class="card-tag">Recommended • nothing to install</span>
             <h3>Claude.ai, Claude Desktop or ChatGPT</h3>
             <p>Paste the address of the public connector (paper search and reading, read-only).</p>{connector}
+          </article>
+          <article class="card install-card" id="skills">
+            <span class="card-tag">Portable skill</span>
+            <h3>Use Noul workflows in chat</h3>
+            <p>Start with one skill for literature search, review, writing and submission. You can work with supplied documents immediately. Connect Noul for live searches and the Evidence Meter.</p>
+            <a class="btn btn-primary" href="skills/noul-search.zip" download>Download noul-search.zip</a>
+            <p class="install-note">Check upload availability in <a href="https://help.openai.com/en/articles/20001066-skills-in-chatgpt">ChatGPT Skills</a> or <a href="https://support.claude.com/en/articles/12512180-use-skills-in-claude">Claude Skills</a>.</p>
+            <details>
+              <summary>Prefer one task? Choose a specialized skill ({len(skills)} ZIPs)</summary>
+              <ul class="download-list">
+{skill_links}
+              </ul>
+            </details>
           </article>
           <article class="card install-card" id="claude-desktop">
             <span class="card-tag">Claude Desktop • full version</span>
@@ -416,6 +429,7 @@ def main(argv=None) -> int:
     for path, (current, expected) in render_docs(payload).items():
         if current != expected:
             path.write_text(expected, encoding="utf-8")
+    bundles.pack(ROOT, SITE_DIR / "skills", include_all=True)
     print(f"Built site/tools-reference.json and updated site/index.html ({payload['tool_count']} tools).")
     return 0
 

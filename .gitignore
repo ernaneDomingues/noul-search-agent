@@ -29,6 +29,7 @@ dist/
 .eggs/
 wheels/
 *.mcpb
+/site/skills/*.zip
 
 # Tests, coverage and quality tools
 .pytest_cache/
