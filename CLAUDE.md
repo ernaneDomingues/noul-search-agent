@@ -4,7 +4,11 @@ Scientific research co-assistant exposed as an MCP server, HTTP/OpenAPI server, 
 **Noul has no LLM of its own**: tools retrieve and structure evidence; the client's LLM (Claude, ChatGPT,
 Copilot, Cursor…) reasons and writes the verdicts. Keep it that way.
 
-## Status: v2.2.1
+## Status: v2.3.0
+
+Version 2.3.0 introduces the shared scientific procedure catalog, local read workflows and portable
+Agent Skills (#80). Run `noul skill pack --all` to build the main skill and all 17 specialized ZIPs.
+The installer supports `--skill-only` and `--check`.
 
 The v2 refactor is complete: Phases 0–3 shipped as 2.0.0 and Phase 4 (retractions, preprint↔published links,
 CSL-JSON/Zotero, project archive/delete and search history) as 2.1.0. 2.2.0 is the clean-up release (#47–#54:
@@ -57,8 +61,8 @@ uv sync --extra dev                                   # creates .venv; re-run af
 - **A new or changed tool needs**: an input model in `src/noul/schemas/tool_inputs.py`, the function in
   the matching `src/noul/api/<journey>.py` decorated with `@_registry.tool(name, description=..., input=..., writes=..., network=...)`
   (parameters == model fields), an offline test, and either a golden-set case (classifiers) or an eval case
-  (agent behaviour). Then run `python scripts/build_site.py`: it regenerates the site catalog and the tool lists
-  in the SKILL, agent templates and README (between `<!-- noul:tools:start/end -->`). Changing a tool's input
+  (agent behaviour). Then run `python scripts/build_site.py`: it regenerates the site catalog and the tool list
+  in the README (between `<!-- noul:tools:start/end -->`). Changing a tool's input
   or output contract breaks `tests/fixtures/tools_list_v2.json` (every tool) and `output_schemas_v2.json` (analytic and
   reading tools) on purpose: regenerate only for intended changes with `UPDATE_CONTRACT_FIXTURES=1` on
   `tests/test_registry.py -k v2_contract` and `tests/test_evidence_contract.py -k output_schemas`.
