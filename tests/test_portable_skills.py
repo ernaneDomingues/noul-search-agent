@@ -49,9 +49,9 @@ class CatalogTests(unittest.TestCase):
         base = catalog.installed(registry.TOOLS).skills[0]
         with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(os.environ, {"NOUL_SKILL_DIR": tmp}):
             p = Path(tmp, "external.json")
-            p.write_text(base.model_copy(update={"id": "external"}).model_dump_json())
+            p.write_text(base.model_copy(update={"id": "external"}).model_dump_json(), encoding="utf-8")
             self.assertIn("external", catalog.installed(registry.TOOLS).view(registry.TOOLS).skills)
-            p.write_text(base.model_dump_json())
+            p.write_text(base.model_dump_json(), encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "Duplicate"):
                 catalog.installed(registry.TOOLS)
             with self.assertRaisesRegex(ValueError, "absolute directory"):
