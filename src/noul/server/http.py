@@ -16,7 +16,7 @@ import anyio
 from mcp.server.transport_security import TransportSecuritySettings
 from starlette.concurrency import run_in_threadpool
 from starlette.requests import Request
-from starlette.responses import JSONResponse, Response
+from starlette.responses import JSONResponse, PlainTextResponse, Response
 from starlette.routing import Route
 
 from noul import __version__
@@ -301,6 +301,20 @@ def build_app(
         Route("/tools", list_tools, methods=["GET"]),
         Route("/tools/{name}", call_tool, methods=["POST"]),
     ]
+    # Proof of control belongs only on the public connector's origin. Publish the
+    # operator-provided challenge verbatim, never a value from the request.
+    challenge = os.getenv("NOUL_OPENAI_APPS_CHALLENGE", "")
+    if public and challenge:
+        if not (challenge.isascii() and challenge.isprintable() and " " not in challenge and len(challenge) <= 4096):
+            raise ValueError("NOUL_OPENAI_APPS_CHALLENGE must be a single printable ASCII token")
+
+        async def verify_domain(request: Request) -> Response:
+            return PlainTextResponse(
+                challenge, headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"}
+            )
+
+        routes.append(Route("/.well-known/openai-apps-challenge", verify_domain, methods=["GET"]))
+
     app = server.streamable_http_app(
         streamable_http_path="/mcp",
         # Guard enforces Host/Origin for every route (stricter than the SDK default, which allows any localhost

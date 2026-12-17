@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy policy | Noul Search</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-bar">
+      <a href="index.html" class="brand"><img src="favicon.svg" alt="" />Noul Search</a>
+      <button id="theme-toggle" class="theme-toggle" type="button">Light mode</button>
+    </div>
+  </header>
+  <main class="container service-info">
+    <h1 class="section-title">Privacy policy</h1>
+    <p>This policy covers the Noul Search website and public connector, a Noul Research project maintained by Ernane Domingues. The connector requires no Noul account. Use public research questions and paper identifiers. Keep patient information, personal identifiers, unpublished work and credentials out of requests.</p>
+    <h2>When you connect an assistant</h2>
+    <p>Your assistant chooses which tool arguments to send. These can include research questions, search terms, filters, paper identifiers, excerpts, classifications and any personal details included in those fields. We use them to find publications, retrieve passages, calculate evidence summaries or return citations. The assistant receives the results and generates the answer. Your chat provider controls conversation storage and the permissions you grant it.</p>
+    <h2>Who processes requests</h2>
+    <p>Google Cloud Run hosts the connector. Depending on the task, search terms, filters or publication identifiers go to OpenAlex, PubMed, Semantic Scholar, Crossref, arXiv or Europe PMC. Full-text lookup can also contact Unpaywall and publishers or repositories hosting open copies. These providers process requests under their own policies.</p>
+    <h2>Caching and logs</h2>
+    <p>To reduce repeat requests, each server instance shares a bounded temporary cache of search results, paper records, identifiers and retrieved content. The search cache uses a hash of the query and filters and reuses results for up to 12 hours. Expiration limits reuse. Cached entries can remain until eviction or instance shutdown. The public connector does not provide personal project storage.</p>
+    <p>Rate limiting uses client network addresses. Hosting and diagnostic logs can include IP addresses, request paths, timestamps, tool names, errors and response status for operations and abuse prevention. <a href="https://docs.cloud.google.com/logging/docs/store-log-entries">Google Cloud Logging</a> retains standard log entries for 30 days by default. Provider retention settings may differ.</p>
+    <h2>Website and local installations</h2>
+    <p><a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages">GitHub Pages</a> records visitor IP addresses for security. The home and installation pages request fonts from Google. This site saves your theme choice in browser storage until you clear it. GitHub hosts downloads and public support discussions.</p>
+    <p>With the local edition, settings, cached material, projects and downloaded files can remain on your device until you remove them. Local searches still contact scholarly services.</p>
+    <h2>Your controls</h2>
+    <p>Remove the connector from your assistant to stop future calls. Manage conversation history in that app. For questions or requests about your information, <a href="support.html">contact the maintainer</a>. Request a private follow-up before sharing identifying details.</p>
+    <nav aria-label="Service information">
+      <a href="index.html">Noul Search</a> · <a href="install.html">Install</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="support.html">Support</a>
+    </nav>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

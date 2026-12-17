@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Noul Search Agent — Scientific research co-assistant for your AI assistant</title>
+  <title>Noul Search | A custom agent by Noul Research</title>
   <meta name="description" content="Noul searches six open scholarly sources, reads full texts and structures the evidence so the AI assistant you already use can answer, review and write with citations. MCP server, CLI and Claude Code plugin." />
   <meta property="og:title" content="Noul Search Agent — Scientific research co-assistant" />
   <meta property="og:description" content="Evidence from OpenAlex, Semantic Scholar, PubMed, Europe PMC, arXiv and Crossref for the AI assistant you already use. MCP server, CLI and Claude Code plugin." />
@@ -23,7 +23,7 @@
     <div class="container nav-bar">
       <a href="#" class="brand">
         <img src="favicon.svg" alt="Noul logo" />
-        <span>Noul Search Agent</span>
+        <span>Noul Search</span>
       </a>
       <nav>
         <ul class="nav-links">
@@ -43,40 +43,29 @@
     <section class="hero">
       <div class="container">
         <div class="badge-row">
-          <span class="badge">v2.3.0</span>
-          <span class="badge emerald">Apache-2.0 License</span>
-          <span class="badge indigo">MCP server (stdio + HTTP/OpenAPI)</span>
-          <span class="badge">Python 3.10+</span>
-          <span class="badge emerald">No API key required</span>
+          <span class="badge">Noul Research / Custom agents</span>
+          <span class="badge">v2.4.0</span>
         </div>
-        <h1>Noul Search Agent</h1>
+        <h1>Noul Search</h1>
         <p class="hero-subtitle">
-          A scientific research co-assistant for the AI assistant you already use. Noul searches six open scholarly sources, reads full texts and structures the evidence; your assistant reasons over it and answers with citations. Noul has no LLM of its own.
+          Ask a research question in your usual AI assistant. Search six scholarly sources, read passages from open papers and check which studies support the answer.
         </p>
         <div class="cta-group">
-          <a href="install.html" class="btn btn-primary">Install (no terminal needed)</a>
-          <a href="https://github.com/ernaneDomingues/noul-search-agent" class="btn btn-secondary" target="_blank" rel="noopener">View on GitHub</a>
-          <a href="https://github.com/ernaneDomingues/noul-search-agent/releases" class="btn btn-secondary" target="_blank" rel="noopener">Releases</a>
+          <a href="install.html" class="btn btn-primary">Connect Noul Search</a>
+          <a href="https://github.com/ernaneDomingues/noul-search-agent" class="btn btn-secondary">View on GitHub</a>
         </div>
-
-        <!-- Interactive Terminal Simulator -->
-        <div class="terminal-window" aria-label="Terminal demo with illustrative output">
-          <div class="terminal-header">
-            <div class="window-dots">
-              <span class="dot red"></span>
-              <span class="dot yellow"></span>
-              <span class="dot green"></span>
-            </div>
-            <div class="terminal-tabs" role="tablist">
-              <button class="term-tab active" data-scenario="search" type="button">noul search</button>
-              <button class="term-tab" data-scenario="meter" type="button">noul meter</button>
-              <button class="term-tab" data-scenario="review" type="button">noul review</button>
-              <button class="term-tab" data-scenario="gatekeeper" type="button">noul gatekeeper audit</button>
-            </div>
+        <article class="case-study" id="case-study">
+          <div>
+            <h2>How a custom research agent works</h2>
+            <p>Noul Research builds agents for specific workflows. We built Noul Search to help researchers check the sources behind an answer. It groups duplicate records, flags known retractions and retrieves relevant passages. Your assistant compares the findings and links back to the papers.</p>
           </div>
-          <pre id="terminal-screen" class="terminal-body mono">$ noul search "creatine supplementation working memory" --types meta-analysis,rct --pretty</pre>
-        </div>
-        <p class="section-lead">The demo shows the shape of the output with illustrative values, not real results.</p>
+          <div class="sample-query">
+            <div class="code-box-header"><span>Try this after connecting</span>
+              <button class="copy-btn" type="button" data-copy-target="sample-question">Copy question</button>
+            </div>
+            <p id="sample-question">Do green roofs reduce urban heat? Compare field studies since 2020, cite the papers and explain where the findings differ.</p>
+          </div>
+        </article>
       </div>
     </section>
 
@@ -146,6 +135,25 @@
         <p class="section-lead">
           Not a developer? Use the <a href="install.html">install page</a>: it needs no terminal. The options below need <a href="https://docs.astral.sh/uv/">uv</a>, which installs Python and the dependencies for you.
         </p>
+
+        <!-- Interactive Terminal Simulator -->
+        <div class="terminal-window" aria-label="Terminal demo with illustrative output">
+          <div class="terminal-header">
+            <div class="window-dots">
+              <span class="dot red"></span>
+              <span class="dot yellow"></span>
+              <span class="dot green"></span>
+            </div>
+            <div class="terminal-tabs" role="tablist">
+              <button class="term-tab active" data-scenario="search" type="button">noul search</button>
+              <button class="term-tab" data-scenario="meter" type="button">noul meter</button>
+              <button class="term-tab" data-scenario="review" type="button">noul review</button>
+              <button class="term-tab" data-scenario="gatekeeper" type="button">noul gatekeeper audit</button>
+            </div>
+          </div>
+          <pre id="terminal-screen" class="terminal-body mono">$ noul search "creatine supplementation working memory" --types meta-analysis,rct --pretty</pre>
+        </div>
+        <p class="section-lead">The demo shows the shape of the output with illustrative values, not real results.</p>
 
         <div class="quickstart-grid">
           <div class="code-box">
@@ -229,7 +237,7 @@ uv run noul-mcp --http 8765   # MCP at /mcp, OpenAPI at /openapi.json</pre>
       <div class="container">
         <h2 class="section-title">How it works</h2>
         <p class="section-lead">
-          Noul runs on your machine, inside your assistant. It calls open scholarly APIs, caches results in SQLite and writes files only inside the workspace you choose. Text from papers, PDFs and reviews is marked as untrusted data, so your assistant does not treat it as instructions.
+          Noul has no LLM of its own. Your assistant interprets the results. The hosted connector runs a read-only set of tools on Cloud Run. The full edition runs on your machine, caches results in SQLite and writes files inside the workspace you choose. Text from papers, PDFs and reviews is marked as untrusted data, so your assistant does not treat it as instructions.
         </p>
         <div class="arch-diagram mono">
 <pre>
@@ -686,7 +694,7 @@ uv run noul-mcp --http 8765   # MCP at /mcp, OpenAPI at /openapi.json</pre>
   <footer class="site-footer">
     <div class="container">
       <p>
-        <strong>Noul Search Agent</strong> • Apache-2.0 License • <a href="https://github.com/ernaneDomingues/noul-search-agent">Source code</a> • Literature summaries on health topics are not medical advice.
+        <strong>Noul Search by Noul Research</strong> • <a href="privacy.html">Privacy</a> • <a href="terms.html">Terms</a> • <a href="support.html">Support</a> • <a href="https://github.com/ernaneDomingues/noul-search-agent/blob/master/LICENSE">Apache-2.0 License</a> • <a href="https://github.com/ernaneDomingues/noul-search-agent">Source code</a> • Literature summaries on health topics are not medical advice.
       </p>
     </div>
   </footer>

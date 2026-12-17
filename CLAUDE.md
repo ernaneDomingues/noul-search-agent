@@ -4,9 +4,13 @@ Scientific research co-assistant exposed as an MCP server, HTTP/OpenAPI server, 
 **Noul has no LLM of its own**: tools retrieve and structure evidence; the client's LLM (Claude, ChatGPT,
 Copilot, Cursor…) reasons and writes the verdicts. Keep it that way.
 
-## Status: v2.3.0
+## Status: v2.4.0
 
-Version 2.3.0 introduces the shared scientific procedure catalog, local read workflows and portable
+Version 2.4.0 adds the hosted skill and connector bundles. Build them with `python scripts/build_plugins.py`
+after changing the version or connector URL. The local plugin remains at the repository root. The public
+Claude plugin lives under `plugins/noul-search/`. See `docs/release/directories.md` for the upload formats.
+
+Version 2.3.0 introduced the shared scientific procedure catalog, local read workflows and portable
 Agent Skills (#80). Run `noul skill pack --all` to build the main skill and all 17 specialized ZIPs.
 The installer supports `--skill-only` and `--check`.
 
@@ -50,6 +54,7 @@ uv sync --extra dev                                   # creates .venv; re-run af
 .venv/bin/mypy
 .venv/bin/python -m pytest -p no:cacheprovider --cov   # coverage gate: fail_under in pyproject
 .venv/bin/python -m unittest discover -s tests -p "test_*.py"  # must keep working too
+.venv/bin/python scripts/build_plugins.py --check              # hosted bundles and Claude manifest
 .venv/bin/python scripts/build_site.py --check                 # site catalog in sync with TOOLS
 .venv/bin/python tests/test_golden_sets.py --report     # classifier + evidence-signal metrics and misses
 .venv/bin/python scripts/check_live_papers.py           # (network, manual) the same signals on real PDFs

@@ -33,6 +33,8 @@ jobs:
       - run: mypy
       - name: Verify static site & MCP tools catalog synchronization
         run: python scripts/build_site.py --check
+      - name: Check the Claude plugin and build the portable plugin
+        run: python scripts/build_plugins.py --check
 
   test:
     name: Tests (${{ matrix.os }}, Python ${{ matrix.python-version }})

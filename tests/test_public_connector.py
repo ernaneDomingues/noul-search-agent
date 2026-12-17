@@ -2,6 +2,7 @@
 
 import dataclasses
 import json
+import os
 import time
 import unittest
 from unittest import mock
@@ -107,6 +108,36 @@ class RateLimiterTests(unittest.TestCase):
 class PublicAppTests(unittest.TestCase):
     def setUp(self):
         _support.block_http(self)
+
+    def test_domain_proof_only_on_configured_public_origin(self):
+        path = "/.well-known/openai-apps-challenge"
+        key = "NOUL_OPENAI_APPS_CHALLENGE"
+        with mock.patch.dict(os.environ, {key: ""}), public_client() as client:
+            self.assertEqual(client.get(path).status_code, 404)
+        with mock.patch.dict(os.environ, {key: "proof-123.A_b="}):
+            with public_client(public=False) as client:
+                self.assertEqual(client.get(path).status_code, 404)
+            with public_client(allowed_hosts=frozenset({"testserver"})) as client:
+                response = client.get(path + "?challenge=invalid")
+                self.assertEqual(response.content, b"proof-123.A_b=")
+                self.assertTrue(response.headers["content-type"].startswith("text/plain"))
+                self.assertEqual(response.headers["cache-control"], "no-store")
+                self.assertEqual(client.post(path).status_code, 405)
+                self.assertEqual(client.get(path, headers={"Host": "example.org"}).status_code, 403)
+        with mock.patch.dict(os.environ, {key: "one\ntwo"}), self.assertRaises(ValueError):
+            public_client()
+
+    def test_public_discovery_only_suggests_available_features(self):
+        with public_client() as client:
+            tools = {tool["name"]: tool for tool in client.get("/tools").json()["tools"]}
+            self.assertNotIn("download_papers", tools["get_paper_references"]["description"])
+            export = tools["export_papers"]
+            self.assertNotIn("project", json.dumps(export))
+            self.assertEqual(export["inputSchema"]["required"], ["ids"])
+            ids = export["inputSchema"]["properties"]["ids"]
+            self.assertEqual((ids["minItems"], ids["maxItems"]), (1, 25))
+            api = client.get("/openapi.json").json()
+            self.assertNotIn("research projects", api["info"]["description"])
 
     def test_no_token_needed_and_writes_are_impossible(self):
         with public_client(token="ignored-in-public", allow_write=True) as c:

@@ -24,7 +24,9 @@ with nothing to install.
   (`NOUL_MAX_DOWNLOAD_MB`) and 60 s each.
 - **Cost:** it scales to zero (`--min-instances 0`), so with no traffic the cost is close to nothing.
   `--max-instances` caps the maximum spend.
-- **Data:** the server stores no user data.
+- **Data:** the public profile has no persistent user projects. It processes tool arguments and client addresses,
+  caches results on the instance and produces operational logs. Review the [privacy policy](../../site/privacy.html)
+  against the deployed logging, retention and provider settings.
 
 Deployment is done by the workflow `.github/workflows/deploy-connector.yml`, triggered manually or by every `v*`
 tag. It runs in the `production` environment, which requires approval, and authenticates through **Workload Identity
@@ -159,7 +161,8 @@ echo "$URL/mcp"
 ```
 
 Write down the MCP URL: it goes into the site's install page (`connector_url` in `site/config.json`, then run
-`python scripts/build_site.py`).
+`python scripts/build_site.py` and `python scripts/build_plugins.py`). For the optional OpenAI ownership proof, see
+[Directory submissions](../release/directories.md#openai).
 
 To check:
 
