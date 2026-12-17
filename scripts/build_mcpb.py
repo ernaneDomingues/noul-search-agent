@@ -13,8 +13,8 @@ Usage:
   python scripts/build_mcpb.py manifest --variant uv                 # print the manifest
   python scripts/build_mcpb.py build --variant uv --out dist/noul.mcpb
   python scripts/build_mcpb.py build --variant binary --exe dist/noul --platform linux --out dist/noul-linux-x64.mcpb
-Packing needs Node and the pinned packer (`npm ci --prefix packaging/mcpb`, from package-lock.json); without it
-the script falls back to `npx` with the same pinned version. `--no-pack` only stages and validates.
+Packing needs Node and the locked packer. Run `npm ci --prefix packaging/mcpb --ignore-scripts`
+after checkout or dependency updates. `--no-pack` only stages and validates.
 The uv bundle only contains files tracked by git (allow-list), never local caches, .env files or build output.
 """
 
@@ -38,7 +38,7 @@ from noul.core.catalog import Catalog  # noqa: E402
 from noul.orchestrator import journeys  # noqa: E402
 from noul.server import mcp as mcp_server  # noqa: E402
 
-MCPB_CLI = "@anthropic-ai/mcpb@2.1.2"
+PACKER = ROOT / "packaging/mcpb"
 PLATFORMS = ("darwin", "linux", "win32")
 UV_FILES = ("pyproject.toml", "uv.lock", "README.md", "LICENSE")
 UV_DIRS = ("src", "skills", "agents", "commands")  # skills/agents/commands are wheel data-files
@@ -198,25 +198,39 @@ def stage(variant, target, exe=None, platform=None):
 
 
 def _mcpb():
-    """The packer pinned by packaging/mcpb/package-lock.json when installed (npm ci), else npx with MCPB_CLI."""
-    local = ROOT / "packaging/mcpb/node_modules/.bin" / ("mcpb.cmd" if os.name == "nt" else "mcpb")
-    if local.is_file():
-        return [str(local)]
-    return [shutil.which("npx.cmd" if os.name == "nt" else "npx") or "npx", "-y", MCPB_CLI]
+    """An npx download bypasses the packer's security overrides. Also catch stale local installs."""
+    local = PACKER / "node_modules/.bin" / ("mcpb.cmd" if os.name == "nt" else "mcpb")
+    reinstall = "Missing or stale MCPB dependencies. Run: npm ci --prefix packaging/mcpb --ignore-scripts"
+    if not local.is_file():
+        raise SystemExit(reinstall)
+    locked = json.loads((PACKER / "package-lock.json").read_text(encoding="utf-8"))["packages"]
+    for key, package in locked.items():
+        if not key:  # The lockfile's root entry is the build project itself.
+            continue
+        manifest = PACKER / key / "package.json"
+        if package.get("optional") and not manifest.is_file():
+            continue
+        if (
+            not manifest.is_file()
+            or json.loads(manifest.read_text(encoding="utf-8")).get("version") != package["version"]
+        ):
+            raise SystemExit(reinstall)
+    return str(local)
 
 
 def build(variant, out, exe=None, platform=None, pack=True):
+    cli = _mcpb()
     out = Path(out).resolve()
     out.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix=f"noul-mcpb-{variant}-") as tmp:
         staged = stage(variant, tmp, exe=exe, platform=platform)
-        subprocess.run([*_mcpb(), "validate", str(staged / "manifest.json")], check=True)
+        subprocess.run([cli, "validate", str(staged / "manifest.json")], check=True)
         if not pack:
             keep = out.with_suffix("")
             shutil.rmtree(keep, ignore_errors=True)
             shutil.copytree(staged, keep)
             return keep
-        subprocess.run([*_mcpb(), "pack", str(staged), str(out)], check=True)
+        subprocess.run([cli, "pack", str(staged), str(out)], check=True)
     return out
 
 
