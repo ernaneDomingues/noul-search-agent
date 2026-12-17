@@ -1,6 +1,7 @@
 """The release workflow: jobs downstream of optional (skippable) jobs must not inherit the implicit success().
 Every workflow pins its actions by commit SHA, and the container installs from the lockfile."""
 
+import json
 import re
 import unittest
 
@@ -45,6 +46,18 @@ if __name__ == "__main__":
 
 
 class SupplyChainTests(unittest.TestCase):
+    def test_mcpb_lock_excludes_vulnerable_transitive_versions(self):
+        lock = _support.ROOT / "packaging/mcpb/package-lock.json"
+        packages = json.loads(lock.read_text(encoding="utf-8"))["packages"]
+        # Check nested copies too, even if the top-level version is patched.
+        minimum = {"node-forge": (1, 4, 4), "zod": (4, 6, 6)}
+        for path, package in packages.items():
+            name = path.rsplit("/", 1)[-1]
+            if name in minimum:
+                with self.subTest(path=path):
+                    self.assertRegex(package["version"], r"^\d+\.\d+\.\d+$")
+                    self.assertGreaterEqual(tuple(map(int, package["version"].split("."))), minimum[name])
+
     def test_every_action_is_pinned_to_a_commit(self):
         workflows = sorted((_support.ROOT / ".github/workflows").glob("*.yml"))
         self.assertTrue(workflows)

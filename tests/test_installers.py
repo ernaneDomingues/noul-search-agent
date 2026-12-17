@@ -3,6 +3,7 @@
 import base64
 import io
 import json
+import os
 import sys
 import tempfile
 import unittest
@@ -172,6 +173,26 @@ class InstallerWizardTests(unittest.TestCase):
 
 
 class McpbManifestTests(unittest.TestCase):
+    def test_packer_requires_a_current_local_install(self):
+        import build_mcpb
+
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(build_mcpb, "PACKER", Path(tmp)):
+            root = Path(tmp)
+            with self.assertRaisesRegex(SystemExit, "npm ci"):
+                build_mcpb._mcpb()
+            cli = root / "node_modules/.bin" / ("mcpb.cmd" if os.name == "nt" else "mcpb")
+            cli.parent.mkdir(parents=True)
+            cli.touch()
+            packages = {"": {}, "node_modules/zod": {"version": "4.6.7"}}
+            (root / "package-lock.json").write_text(json.dumps({"packages": packages}), encoding="utf-8")
+            manifest = root / "node_modules/zod/package.json"
+            manifest.parent.mkdir()
+            manifest.write_text('{"version": "3.25.76"}', encoding="utf-8")
+            with self.assertRaisesRegex(SystemExit, "npm ci"):
+                build_mcpb._mcpb()
+            manifest.write_text('{"version": "4.6.7"}', encoding="utf-8")
+            self.assertEqual(build_mcpb._mcpb(), str(cli))
+
     def test_manifest_tracks_the_registry(self):
         import build_mcpb
 
