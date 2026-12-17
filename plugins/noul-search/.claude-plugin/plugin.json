@@ -1,0 +1,20 @@
+{
+  "name": "noul-search",
+  "version": "2.4.0",
+  "description": "Search six scholarly sources, trace citations and read open papers. Use the Evidence Meter to summarize how selected studies weigh in on a question. Coverage depends on source availability. The public connector is read-only.",
+  "author": {
+    "name": "Noul Research",
+    "url": "https://ernanedomingues.github.io/noul-search-agent/"
+  },
+  "homepage": "https://ernanedomingues.github.io/noul-search-agent/",
+  "repository": "https://github.com/ernaneDomingues/noul-search-agent",
+  "license": "Apache-2.0",
+  "displayName": "Noul Search",
+  "privacyPolicyUrl": "https://ernanedomingues.github.io/noul-search-agent/privacy.html",
+  "mcpServers": {
+    "noul": {
+      "type": "http",
+      "url": "https://noul-search-agent-88855752516.us-central1.run.app/mcp"
+    }
+  }
+}

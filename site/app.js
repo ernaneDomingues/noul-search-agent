@@ -132,17 +132,21 @@
 
     // 1-Click Copy buttons
     document.querySelectorAll('.copy-btn').forEach(function (btn) {
-      btn.addEventListener('click', function () {
+      btn.addEventListener('click', async function () {
         const codeId = btn.getAttribute('data-copy-target');
         const el = document.getElementById(codeId);
         if (!el) return;
         const text = el.textContent.trim();
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text);
-        }
         const orig = btn.textContent;
-        btn.textContent = '✓ Copied!';
-        setTimeout(function () { btn.textContent = orig; }, 1600);
+        btn.disabled = true;
+        try {
+          await navigator.clipboard.writeText(text);
+          btn.textContent = '✓ Copied!';
+        } catch {
+          window.getSelection().selectAllChildren(el);
+          btn.textContent = 'Copy manually';
+        }
+        setTimeout(function () { btn.textContent = orig; btn.disabled = false; }, 2000);
       });
     });
 

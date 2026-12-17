@@ -7,6 +7,12 @@ Noul is a scientific research co-assistant that runs inside the AI assistant you
 - **Website and install page:** <https://ernanedomingues.github.io/noul-search-agent/>
 - **Releases:** <https://github.com/ernaneDomingues/noul-search-agent/releases>
 
+## A custom agent by Noul Research
+
+Noul Search demonstrates how Noul Research builds agents around a specific workflow. For example, ask whether green roofs reduce urban heat. The connector retrieves relevant studies and open passages. Your assistant compares field measurements across cities, explains disagreements and cites the underlying papers.
+
+Use the [public connector](https://ernanedomingues.github.io/noul-search-agent/install.html#connector) for 12 read-only tools without a local runtime. For local files and projects, choose the full 50-tool edition. Use public research queries only on the hosted service. See [privacy](https://ernanedomingues.github.io/noul-search-agent/privacy.html), [terms](https://ernanedomingues.github.io/noul-search-agent/terms.html) and [support](https://ernanedomingues.github.io/noul-search-agent/support.html).
+
 ## Start with one skill
 
 Use **`noul-search`** for literature searches, review, writing and submission. It loads the guide relevant to the question. The [portable skill packages](docs/skills.md) also let you choose one of 17 narrower procedures. The ZIPs contain Markdown instructions. For live scholarly sources, the Evidence Meter and persistent projects, connect the Noul tools separately or use the full installer.
@@ -52,7 +58,9 @@ The executables are not digitally signed yet. [`docs/release/signing.md`](docs/r
 
 ## Install for developers
 
-Pick **one** of the options. The commands below use [`uv`](https://docs.astral.sh/uv/) except the PyPI route with `pipx`.
+For the hosted Claude Code plugin, use `/plugin install noul-search --marketplace ernaneDomingues/noul-search-agent`. This combines the research skill with remote tools. Install one edition to avoid registering the same tools twice.
+
+For the local edition, pick **one** of the options below. These use [`uv`](https://docs.astral.sh/uv/) except the PyPI route with `pipx`.
 
 ```bash
 # Claude Code plugin: skill + subagent + /noul-search-config + MCP server
@@ -165,6 +173,8 @@ NOUL_PUBLIC=1 noul-mcp --http 8765     # local (127.0.0.1): expose it through an
 docker build -t noul-search-agent . && docker run -p 8080:8080 -e NOUL_PUBLIC=1 noul-search-agent
 ```
 Deployment on Cloud Run (scales to zero, no service-account keys, through GitHub Actions): [`docs/deploy/cloud-run.md`](docs/deploy/cloud-run.md).
+
+For the portable plugin, OpenAI upload and Claude directory folder, see the [distribution guide](docs/release/directories.md). These packages are independent of directory review and approval.
 
 Private server with write access, for yourself: `NOUL_HTTP_TOKEN=change-me NOUL_HTTP_ALLOW_WRITE=1 noul-mcp --http 8765`.
 

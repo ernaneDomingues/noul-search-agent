@@ -26,6 +26,10 @@ on:
     paths:
       - "packaging/**"
       - "scripts/build_mcpb.py"
+      - "scripts/build_plugins.py"
+      - "plugins/noul-search/**"
+      - "site/config.json"
+      - "site/favicon.svg"
       - "scripts/smoke_mcp.py"
       - "src/noul/install.py"
       - "src/noul/skills/**"
@@ -308,6 +312,7 @@ jobs:
           uv pip install --python "$RUNNER_TEMP/wheel/bin/python" --no-deps dist/*.whl
           "$RUNNER_TEMP/wheel/bin/noul" --version
           "$RUNNER_TEMP/wheel/bin/noul" skill pack --out skill-release
+          "$RUNNER_TEMP/wheel/bin/python" scripts/build_plugins.py --check --out skill-release
           python scripts/smoke_mcp.py -- "$RUNNER_TEMP/wheel/bin/noul-mcp"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -317,7 +322,10 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-noul-skill
-          path: skill-release/noul-search.zip
+          path: |
+            skill-release/noul-search.zip
+            skill-release/noul-search-plugin.zip
+            skill-release/noul-search-openai.zip
           if-no-files-found: error
 
   publish:

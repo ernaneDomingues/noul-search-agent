@@ -7,6 +7,13 @@
   },
   "plugins": [
     {
+      "name": "noul-search",
+      "source": "./plugins/noul-search",
+      "description": "Search, read and cite scientific papers with the public, read-only Noul connector. No local runtime required.",
+      "category": "research",
+      "tags": ["research", "science", "evidence", "mcp"]
+    },
+    {
       "name": "noul-search-agent",
       "source": ".",
       "description": "Scientific literature search with evidence levels, Evidence Meter, PDF download and persistent research projects.",

@@ -464,11 +464,12 @@ code, pre, .mono {
 
 .tools-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr));
   gap: 1rem;
 }
 
 .tool-card {
+  overflow-wrap: anywhere;
   background: var(--bg-card);
   border: 1px solid var(--border-color);
   border-radius: 10px;
@@ -566,3 +567,30 @@ main a:not(.btn):hover, .site-footer a:hover { text-decoration-color: currentCol
 .theme-toggle { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 0.78rem; white-space: nowrap; }
 .brand span { white-space: nowrap; }
 @media (max-width: 480px) { .brand span { font-size: 0.78rem; letter-spacing: 0.1em; } }
+
+/* Case study and service information */
+.case-study {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  align-items: center;
+  gap: 2.75rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--border-color);
+}
+.case-study h2 { font-size: 1.25rem; margin-bottom: 0.55rem; }
+.case-study > div:first-child p, .service-info p, .sample-query .code-box-header { color: var(--text-secondary); }
+.sample-query {
+  padding: 1.25rem;
+  border-left: 3px solid var(--accent-fill);
+  background: var(--bg-card);
+}
+.sample-query .code-box-header { gap: 1rem; flex-wrap: wrap; }
+.sample-query p { font-size: 1.1rem; }
+.service-info { max-width: 760px; padding-block: 3rem; overflow-wrap: anywhere; }
+.service-info h2 { font-size: 1.2rem; margin: 1.6rem 0 0.35rem; }
+.service-info p + p { margin-top: 0.75rem; }
+.service-info nav { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--border-color); }
+.card, .code-box, .terminal-window { min-width: 0; }
+@media (max-width: 768px) {
+  .case-study, .quickstart-grid, .install-grid, .persona-grid { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+}

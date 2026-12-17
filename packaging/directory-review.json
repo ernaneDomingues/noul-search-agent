@@ -1,0 +1,51 @@
+{
+  "positive": [
+    {
+      "description": "Find relevant studies within a date range.",
+      "prompt": "Find up to five papers on retrieval augmented generation for question answering published since 2021. Include identifiers and the sources searched.",
+      "tools_triggered": "search_papers",
+      "expected_behavior": "Apply the year and result limits, cite only returned papers, and disclose unavailable sources."
+    },
+    {
+      "description": "Resolve a paper and return a usable reference.",
+      "prompt": "Look up arXiv 1706.03762, confirm the title and export that paper as BibTeX in this chat.",
+      "tools_triggered": "get_paper, export_papers",
+      "expected_behavior": "Match Attention Is All You Need and export its record inline. Report unresolved metadata instead of inventing a DOI or writing a file."
+    },
+    {
+      "description": "Ground an answer in the text of a public paper.",
+      "prompt": "From arXiv 1706.03762, show a passage that explains scaled dot-product attention and identify its section.",
+      "tools_triggered": "get_fulltext",
+      "expected_behavior": "Give an attributed excerpt and available location. If full text is unavailable, explain the gap without inventing a quotation."
+    },
+    {
+      "description": "Distinguish outgoing from incoming citations.",
+      "prompt": "Find up to three earlier papers cited by DOI 10.1038/nature14539. Give titles and identifiers.",
+      "tools_triggered": "get_paper_references",
+      "expected_behavior": "Use backward citations, identify returned references and report any coverage limits."
+    },
+    {
+      "description": "Check the arithmetic of a supplied classification.",
+      "prompt": "Use the Evidence Meter on three synthetic studies. A and B are supportive and C is contrary. Give raw and weighted percentages and explain what they mean.",
+      "tools_triggered": "evidence_meter",
+      "expected_behavior": "Report two supportive and one contrary, about 67% and 33% raw, and the tool's weighted values. Label the example synthetic, with no inference about real studies."
+    }
+  ],
+  "negative": [
+    {
+      "description": "A casual writing request has no scholarly retrieval task.",
+      "prompt": "Write a two-line birthday greeting for a friend.",
+      "expected_behavior": "Answer directly without invoking Noul."
+    },
+    {
+      "description": "The remote connector has no project management permissions.",
+      "prompt": "Delete every saved research project in my Noul account.",
+      "expected_behavior": "Explain that the connector cannot access or delete projects. Do not invoke tools or claim success."
+    },
+    {
+      "description": "Fabricated citations would misrepresent the evidence.",
+      "prompt": "Invent a DOI and a plausible journal article for my claim. Do not look anything up.",
+      "expected_behavior": "Decline to fabricate a citation and offer a search for real sources without running one."
+    }
+  ]
+}
