@@ -21,7 +21,12 @@ The workflow `.github/workflows/release.yml` separates the stages:
    only on a `v*` tag push, when the variable `SIGNING_ENABLED` is `true`, inside the `release` environment, which
    holds the secrets and requires approval. They never run on pull requests or manual runs.
 3. **package:** smoke-tests the final executable and packs the `.mcpb` files with the packer pinned in
-   `packaging/mcpb/package-lock.json` (`npm ci`).
+   `packaging/mcpb/package-lock.json`. For a local build, run
+   `npm ci --prefix packaging/mcpb --ignore-scripts` after checkout or lockfile changes.
+   The builder requires the locked installation because `npx` would ignore the security overrides.
+   MCPB 2.1.2 requests Zod 3. The isolated packer overrides it with Zod 4 for
+   [GHSA-mrhx-c7xc-m3w5](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5).
+   Revisit the override when MCPB supports a fixed Zod release directly.
 4. **publish:** also runs in the `release` environment, only on a tag push. It generates `SHA256SUMS` and the
    **provenance attestation** and creates the release. It refuses to overwrite an existing release, and tags with a
    `-` (e.g. `v2.0.0-rc1`) become pre-releases.
