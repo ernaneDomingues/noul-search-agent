@@ -109,6 +109,28 @@ class PublicAppTests(unittest.TestCase):
     def setUp(self):
         _support.block_http(self)
 
+    def test_deployment_check_exercises_the_public_app(self):
+        from scripts import smoke_connector
+
+        from noul import __version__
+
+        with public_client() as client:
+            smoke_connector.check(client, __version__)
+            with self.assertRaisesRegex(RuntimeError, "expected healthy"):
+                smoke_connector.check(client, "unexpected-version")
+
+    def test_deployment_check_rejects_catalog_drift_before_calling_tools(self):
+        from scripts import smoke_connector
+
+        from noul import __version__
+
+        with (
+            public_client() as client,
+            mock.patch.object(smoke_connector, "visible_tools", return_value=[]),
+            self.assertRaisesRegex(RuntimeError, "unexpected public catalog"),
+        ):
+            smoke_connector.check(client, __version__)
+
     def test_domain_proof_only_on_configured_public_origin(self):
         path = "/.well-known/openai-apps-challenge"
         key = "NOUL_OPENAI_APPS_CHALLENGE"
