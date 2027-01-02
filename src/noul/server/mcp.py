@@ -342,7 +342,7 @@ def build_server(
     async def list_resources(ctx: Any, params: Any) -> types.ListResourcesResult:
         if public:  # the hosted connector never exposes dossiers saved on the server
             return types.ListResourcesResult(resources=[])
-        items = await anyio.to_thread.run_sync(_common.resources_list)
+        items = await anyio.to_thread.run_sync(contextvars.copy_context().run, _common.resources_list)
         return types.ListResourcesResult(
             resources=[
                 types.Resource(uri=r["uri"], name=r["name"], description=r["description"], mime_type=r["mimeType"])

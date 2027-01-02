@@ -50,7 +50,7 @@ class SupplyChainTests(unittest.TestCase):
         lock = _support.ROOT / "packaging/mcpb/package-lock.json"
         packages = json.loads(lock.read_text(encoding="utf-8"))["packages"]
         # Check nested copies too, even if the top-level version is patched.
-        minimum = {"node-forge": (1, 4, 4), "zod": (4, 6, 6)}
+        minimum = {"node-forge": (1, 7, 0), "zod": (4, 6, 6)}
         for path, package in packages.items():
             name = path.rsplit("/", 1)[-1]
             if name in minimum:
