@@ -172,6 +172,18 @@ curl -s "$URL/tools" | python3 -c 'import sys,json; print(len(json.load(sys.stdi
 curl -s -o /dev/null -w '%{http_code}\n' "$URL/mcp"                                 # 405 (POST only)
 ```
 
+After granting public access, run the same check as the deploy workflow from the release checkout.
+It compares the health and MCP versions with the installed package, checks the public research catalog
+and read-only annotations, and calls `evidence_meter` with one synthetic classification.
+It does not contact paper providers. The first private deployment skips this check on HTTP 403.
+
+```bash
+uv run --locked python scripts/smoke_connector.py "$URL"
+```
+
+To inspect a previous deployment, pass its version explicitly with `--expect-version`.
+The expected catalog still comes from your checkout.
+
 ## 9. Add the connector
 
 - **Claude.ai / Claude Desktop:** Settings → Connectors → Add custom connector → URL `$URL/mcp`, no

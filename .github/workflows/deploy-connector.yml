@@ -108,11 +108,6 @@ jobs:
             echo "::warning::The service is private. Grant public access once: docs/deploy/cloud-run.md, step 8."
             exit 0
           fi
-          curl -fsS "$URL/health"
-          curl -fsS -o body.txt \
-            -H 'Accept: application/json, text/event-stream' -H 'Content-Type: application/json' \
-            -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"ci","version":"0"}}}' \
-            "$URL/mcp"
-          grep -q '"serverInfo"' body.txt
+          docker run --rm -i "$IMAGE" python - "$URL" < scripts/smoke_connector.py
           echo "### Public connector deployed" >> "$GITHUB_STEP_SUMMARY"
           echo "MCP URL: \`$URL/mcp\`" >> "$GITHUB_STEP_SUMMARY"
